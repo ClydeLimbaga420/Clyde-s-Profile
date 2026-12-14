@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clyde Beloira Limbaga | Resume</title>
+
+    <meta name="description"
+          content="Resume of Clyde Beloira Limbaga — IT student, developer, and continuous learner.">
+
+    <link rel="icon" href="Logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --ink: #0f172a;
+            --body: #334155;
+            --muted: #64748b;
+            --line: #dce5f1;
+            --accent: #2563eb;
+            --soft: #f2f6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #e8edf5;
+            color: var(--ink);
+            font-family: 'Inter', Arial, sans-serif;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #0f172a;
+            padding: 12px 20px;
+        }
+
+        .toolbar-inner {
+            width: min(860px, 100%);
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-title {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar a,
+        .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            background: transparent;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toolbar a:hover,
+        .toolbar button:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .toolbar .download {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toolbar .download:hover {
+            background: #1d4ed8;
+        }
+
+        .page {
+            padding: 34px 20px 60px;
+        }
+
+        .sheet {
+            width: min(860px, 100%);
+            margin: auto;
+            padding: 50px 56px 42px;
+            background: #fff;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.14);
+        }
+
+        .resume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 26px;
+            padding: 16px 0 15px;
+            border-top: 9px solid #0f172a;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .identity {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .resume-header h1 {
+            margin: 0 0 3px;
+            font-size: 27pt;
+            line-height: 1.05;
+            letter-spacing: -0.9pt;
+        }
+
+        .role {
+            margin: 0 0 7px;
+            color: var(--accent);
+            font-size: 11pt;
+            font-weight: 600;
+        }
+
+        .status-line {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 8.4pt;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            margin-right: 5px;
+            color: #16a34a;
+        }
+
+        .contact {
+            font-size: 8.7pt;
+            line-height: 1.65;
+            color: var(--muted);
+        }
+
+        .contact a {
+            color: var(--body);
+        }
+
+        .contact strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .portrait {
+            flex: none;
+            width: 88px;
+            height: 104px;
+            margin: 0;
+            overflow: hidden;
+            border: 3px solid #fff;
+            outline: 1px solid var(--line);
+        }
+
+        .portrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 15%;
+        }
+
+        .section {
+            margin-top: 17pt;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 8pt;
+            color: var(--accent);
+            font-size: 9.8pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .summary {
+            padding: 9pt 12pt;
+            border-left: 3px solid var(--accent);
+            background: var(--soft);
+            color: var(--body);
+            font-size: 9.5pt;
+            line-height: 1.6;
+        }
+
+        .entry {
+            margin-bottom: 8pt;
+        }
+
+        .entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .entry-head h3 {
+            margin: 0;
+            font-size: 10.2pt;
+            line-height: 1.4;
+        }
+
+        .entry-meta {
+            flex: none;
+            color: var(--muted);
+            font-size: 8pt;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .entry-sub {
+            margin: 1pt 0 2pt;
+            color: var(--body);
+            font-size: 9.2pt;
+            font-weight: 600;
+        }
+
+        .entry-note {
+            margin: 2pt 0 0;
+            color: var(--body);
+            font-size: 9pt;
+            line-height: 1.55;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5pt 20pt;
+        }
+
+        .skill-row {
+            color: var(--body);
+            font-size: 9pt;
+            line-height: 1.55;
+        }
+
+        .skill-row strong {
+            display: inline-block;
+            min-width: 82px;
+            color: var(--accent);
+            font-size: 8.3pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .project-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8pt 22pt;
+        }
+
+        .project {
+            padding-top: 7pt;
+            border-top: 1px solid #e8eef7;
+        }
+
+        .project p {
+            margin: 2pt 0 3pt;
+            color: var(--body);
+            font-size: 8.9pt;
+            line-height: 1.5;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3pt;
+        }
+
+        .tag {
+            padding: 1pt 5pt;
+            border: 1px solid #e1eaf8;
+            border-radius: 4px;
+            background: var(--soft);
+            color: var(--body);
+            font-size: 7.6pt;
+        }
+
+        .project-link {
+            margin-left: 5pt;
+            color: var(--accent);
+            font-size: 7.9pt;
+            font-weight: 700;
+        }
+
+        .continuation {
+            display: none;
+        }
+
+        .footer-note {
+            margin-top: 16pt;
+            padding-top: 8pt;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 8pt;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .sheet {
+                padding: 30px 24px;
+            }
+
+            .resume-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .skills-grid,
+            .project-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .page {
+                padding: 0;
+            }
+
+            .sheet {
+                width: 100%;
+                padding: 14mm 15mm;
+                box-shadow: none;
+            }
+
+            .continuation {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 13pt;
+                padding: 7pt 10pt;
+                border-left: 3px solid var(--accent);
+                border-top: 1px solid var(--line);
+                border-bottom: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 8pt;
+                break-before: page;
+            }
+
+            .continuation strong {
+                color: var(--ink);
+            }
+
+            .section-title {
+                break-after: avoid;
+            }
+
+            .entry,
+            .project {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="toolbar">
+
+    <div class="toolbar-inner">
+
+        <span class="toolbar-title">Clyde Beloira Limbaga — Resume</span>
+
+        <div class="toolbar-actions">
+
+            <a href="index.html#home">
+                <i class="fas fa-arrow-left"></i>
+                Back to portfolio
+            </a>
+
+            <button type="button" onclick="window.print()">
+                <i class="fas fa-print"></i>
+                Print
+            </button>
+
+            <a class="download"
+               href="Clyde-Limbaga-Resume.pdf"
+               download="Clyde-Limbaga-Resume.pdf">
+                <i class="fas fa-download"></i>
+                Download PDF
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="page">
+
+    <article class="sheet">
+
+        <header class="resume-header">
+
+            <div class="identity">
+
+                <h1>Clyde Beloira Limbaga</h1>
+
+                <p class="role">IT Student &amp; Aspiring Software Developer</p>
+
+                <p class="status-line">
+                    <span class="status-dot">●</span>
+                    Open to opportunities &nbsp;·&nbsp; 3rd Year B.S.I.T. Student
+                </p>
+
+                <p class="contact">
+                    <strong>clydes0218@gmail.com</strong> &nbsp;·&nbsp; limbagaclyde99@gmail.com<br>
+                    Malabuyoc, Cebu, Philippines<br>
+                    <a href="https://www.linkedin.com/in/clyde-limbaga-02190b3b7/">linkedin.com/in/clyde-limbaga-02190b3b7</a>
+                    &nbsp;·&nbsp;
+                    <a href="https://github.com/ClydeLimbaga420">github.com/ClydeLimbaga420</a>
+                    &nbsp;·&nbsp;
+                    <a href="https://gitlab.com/Clydeszz">gitlab.com/Clydeszz</a>
+                </p>
+
+            </div>
+
+            <figure class="portrait">
+                <img src="Profile.jpg" alt="Portrait of Clyde Beloira Limbaga">
+            </figure>
+
+        </header>
+
+        <section class="section">
+
+            <h2 class="section-title">Profile</h2>
+
+            <p class="summary">
+                Third-year Bachelor of Science in Information Technology student at Cebu Technological
+                University – Ginatilan Extension Campus. I enjoy turning ideas into working applications
+                and have built web apps, Python tools, a 2D game, and team-based academic systems across
+                stacks such as PHP, .NET MAUI, Spring Boot, Flask, and Streamlit. I work well in teams and
+                am continuously strengthening my skills in artificial intelligence, machine learning,
+                networking, and Linux.
+            </p>
+
+        </section>
+
+        <section class="section">
+
+            <h2 class="section-title">Education</h2>
+
+            <div class="entry">
+
+                <div class="entry-head">
+
+                    <h3>Bachelor of Science in Information Technology</h3>
+
+                    <span class="entry-meta">In progress · 3rd year</span>
+
+                </div>
+
+                <p class="entry-sub">Cebu Technological University – Ginatilan Extension Campus</p>
+
+                <p class="entry-note">
+                    Coursework and project work in programming, systems development, databases,
+                    networking, and emerging technologies.
+                </p>
+
+            </div>
+
+            <div class="entry">
+
+                <div class="entry-head">
+
+                    <h3>Senior High School — S.T.E.M. Strand</h3>
+
+                    <span class="entry-meta">Graduated</span>
+
+                </div>
+
+                <p class="entry-sub">Montañeza National High School</p>
+
+                <p class="entry-note">
+                    Science, Technology, Engineering, and Mathematics strand; also completed junior
+                    high school at the same institution.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <h2 class="section-title">Technical Skills</h2>
+
+            <div class="skills-grid">
+
+                <div class="skill-row">
+                    <strong>Languages</strong>
+                    Python, JavaScript, Java, C, C#, PHP, HTML, CSS
+                </div>
+
+                <div class="skill-row">
+                    <strong>Frameworks</strong>
+                    .NET, .NET MAUI, ASP.NET, Spring Boot, Streamlit, Flask, Vosk
+                </div>
+
+                <div class="skill-row">
+                    <strong>Databases</strong>
+                    MySQL, SQLite, database design
+                </div>
+
+                <div class="skill-row">
+                    <strong>Tools</strong>
+                    Git, GitHub, GitLab, Linux, Ubuntu, INNO Setup
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <h2 class="section-title">Featured Projects</h2>
+
+            <div class="project-list">
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>SUGO System</h3>
+
+                        <span class="entry-meta">Web application</span>
+
+                    </div>
+
+                    <p>
+                        A system that lets users request help in their selected location, backed by a
+                        database-driven request workflow.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Web</span>
+                        <span class="tag">Database</span>
+                        <span class="tag">System development</span>
+                        <a class="project-link" href="https://sugo.page.gd/">sugo.page.gd ↗</a>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Anime For U</h3>
+
+                        <span class="entry-meta">Web application</span>
+
+                    </div>
+
+                    <p>
+                        Anime watchlist that helps fans organize and keep track of the shows they watch.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">PHP</span>
+                        <a class="project-link" href="https://animeforu.site.je">animeforu.site.je ↗</a>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Monsta X Hunta</h3>
+
+                        <span class="entry-meta">Game development</span>
+
+                    </div>
+
+                    <p>
+                        A 2D monster-hunting RPG with a living overworld, real-time combat, bosses,
+                        team growth, quests, and saved progress.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <a class="project-link"
+                           href="https://github.com/ClydeLimbaga420/MonstaXHunta/releases/tag/V1.0.0">Download v1.0.0 ↗</a>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Tinapol</h3>
+
+                        <span class="entry-meta">Voice assistant</span>
+
+                    </div>
+
+                    <p>
+                        A lightweight, locally running Windows voice assistant that opens applications,
+                        launches websites, and searches Google by voice.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Vosk</span>
+                        <a class="project-link" href="https://github.com/ClydeLimbaga420/Tinapol">View repository ↗</a>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Personal Portfolio</h3>
+
+                        <span class="entry-meta">Web development</span>
+
+                    </div>
+
+                    <p>
+                        A responsive portfolio site presenting projects, skills, education,
+                        certificates, and the current learning journey.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <div class="continuation">
+                <strong>Clyde Beloira Limbaga</strong>
+                <span>Resume · continued</span>
+            </div>
+
+            <h2 class="section-title">Academic Projects</h2>
+
+            <div class="project-list">
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>SMART System</h3>
+
+                        <span class="entry-meta">Deployed · Team project</span>
+
+                    </div>
+
+                    <p>
+                        Simplified Monitoring and Resource Tracking — an inventory and borrowing system
+                        for school equipment, peripherals, reservations, and borrowed items.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">C#</span>
+                        <span class="tag">.NET MAUI</span>
+                        <span class="tag">ASP.NET</span>
+                        <span class="tag">MySQL</span>
+                        <span class="tag">JavaScript</span>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Volcanic Forecast Simulation</h3>
+
+                        <span class="entry-meta">Deployed · Team project</span>
+
+                    </div>
+
+                    <p>
+                        Interactive hazard map of 25 Philippine volcanoes with PHIVOLCS-style alert
+                        levels, earthquake magnitude, and wind-driven ash plumes.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Streamlit</span>
+                        <span class="tag">NumPy</span>
+                        <span class="tag">SciPy</span>
+                        <span class="tag">Folium</span>
+                        <a class="project-link" href="https://volcsim.streamlit.app">volcsim.streamlit.app ↗</a>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>B.R.I.S.</h3>
+
+                        <span class="entry-meta">Deployed · Team project</span>
+
+                    </div>
+
+                    <p>
+                        Barangay Residents Information System for personal and household records,
+                        blotter files, certificate generation, and local government record-keeping.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Java</span>
+                        <span class="tag">Spring Boot</span>
+                        <span class="tag">MySQL</span>
+                        <span class="tag">HTML/CSS</span>
+                        <span class="tag">JavaScript</span>
+                    </div>
+
+                </div>
+
+                <div class="project">
+
+                    <div class="entry-head">
+
+                        <h3>Net Scope</h3>
+
+                        <span class="entry-meta">Deployed · Team project</span>
+
+                    </div>
+
+                    <p>
+                        Real-time network statistics, connectivity checks, bandwidth monitoring, and
+                        active LAN device discovery in a lightweight desktop tool.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Flask</span>
+                        <span class="tag">SQLite</span>
+                        <span class="tag">Psutil</span>
+                        <a class="project-link" href="https://github.com/ClydeLimbaga420/NetScope">View repository ↗</a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <h2 class="section-title">Currently Exploring</h2>
+
+            <p class="entry-note">
+                Artificial intelligence and machine learning fundamentals, Linux and Ubuntu workflows,
+                and networking concepts including IP addressing, VLANs, security, and network design.
+            </p>
+
+        </section>
+
+        <p class="footer-note">
+            References and project links available on request · Portfolio: github.com/ClydeLimbaga420/Clyde-s-Profile
+        </p>
+
+    </article>
+
+</div>
+
+</body>
+</html>
