@@ -1298,8 +1298,84 @@ function startHalloweenDecor() {
     document.body.appendChild(decor);
 }
 
+const wind = {
+    x: 0,
+    y: 0,
+    tilt: 0,
+    targetX: 0,
+    targetY: 0,
+    lastX: null,
+    lastY: null,
+    frame: null
+};
+
+const windLayers = new Set();
+
+function handlePointerWind(event) {
+    if (wind.lastX !== null) {
+        const dx = event.clientX - wind.lastX;
+        const dy = event.clientY - wind.lastY;
+
+        wind.targetX = Math.max(-260, Math.min(260, dx * 5));
+        wind.targetY = Math.max(-60, Math.min(60, dy * 1.5));
+    }
+
+    wind.lastX = event.clientX;
+    wind.lastY = event.clientY;
+
+    if (wind.frame === null) {
+        wind.frame = requestAnimationFrame(updateWind);
+    }
+}
+
+function updateWind() {
+    wind.x += (wind.targetX - wind.x) * 0.14;
+    wind.y += (wind.targetY - wind.y) * 0.14;
+    wind.targetX *= 0.88;
+    wind.targetY *= 0.88;
+    wind.tilt = Math.max(-26, Math.min(26, wind.x / 7));
+
+    document.documentElement.style.setProperty(
+        "--wind-tilt",
+        wind.tilt.toFixed(1) + "deg"
+    );
+
+    const transform =
+        `translate3d(${wind.x.toFixed(1)}px, ${wind.y.toFixed(1)}px, 0)`;
+
+    windLayers.forEach(layer => {
+        layer.style.transform = transform;
+    });
+
+    if (Math.abs(wind.x) < 0.2 && Math.abs(wind.y) < 0.2 &&
+        Math.abs(wind.targetX) < 0.2 && Math.abs(wind.targetY) < 0.2) {
+        wind.x = 0;
+        wind.y = 0;
+        wind.tilt = 0;
+
+        document.documentElement.style.setProperty("--wind-tilt", "0deg");
+
+        windLayers.forEach(layer => {
+            layer.style.transform = "";
+        });
+
+        wind.frame = null;
+        return;
+    }
+
+    wind.frame = requestAnimationFrame(updateWind);
+}
+
+window.addEventListener("pointermove", handlePointerWind, { passive: true });
+
+window.addEventListener("blur", () => {
+    wind.lastX = null;
+    wind.lastY = null;
+});
+
 function spawnParticle(config) {
     const el = document.createElement("span");
+    const layer = document.createElement("div");
     const symbol = config.symbols[Math.floor(Math.random() * config.symbols.length)];
     const size = config.minSize + Math.random() * (config.maxSize - config.minSize);
     const duration = config.minDuration + Math.random() * (config.maxDuration - config.minDuration);
@@ -1307,23 +1383,151 @@ function spawnParticle(config) {
 
     el.textContent = symbol;
     el.className = config.firefly ? "seasonal-particle particle-firefly" : "seasonal-particle";
-    el.style.left = Math.random() * 100 + "vw";
     el.style.fontSize = size + "px";
     el.style.setProperty("--drift", drift + "px");
     el.style.setProperty("--spin", (Math.random() * 360) + "deg");
     el.style.animationDuration = duration + "s";
 
+    layer.className = "particle-wind";
+    layer.style.left = Math.random() * 100 + "vw";
+    layer.appendChild(el);
+
     if (config.firefly) {
         el.style.top = Math.random() * 90 + "vh";
-        el.style.left = Math.random() * 100 + "vw";
         el.style.animationDelay = (Math.random() * 3) + "s";
     }
 
-    document.body.appendChild(el);
+    document.body.appendChild(layer);
+    windLayers.add(layer);
 
     if (!config.firefly) {
-        el.addEventListener("animationend", () => el.remove());
+        el.addEventListener("animationend", () => {
+            windLayers.delete(layer);
+            layer.remove();
+        });
     }
+}
+
+function startSnowDrops() {
+    const canvas = document.createElement("canvas");
+
+    canvas.className = "snow-drops";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+        canvas.remove();
+        return;
+    }
+
+    const amount = 0.6;
+    const drops = [];
+    let width = 0;
+    let height = 0;
+    let wind = 0;
+    let lastX = null;
+
+    const resize = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const createDrop = (burst, y) => {
+        const speed = burst
+            ? 1.5 + Math.random() * 2.5
+            : 0.4 + Math.random() * 0.8;
+
+        return {
+            x: Math.random() * width,
+            y: y === undefined ? -10 : y,
+            r: burst ? 1.5 + Math.random() * 2.5 : 1 + Math.random() * 2,
+            vy: speed,
+            vy0: speed,
+            drift: 0.3 + Math.random() * 0.8,
+            phase: Math.random() * Math.PI * 2,
+            burst: burst
+        };
+    };
+
+    const onPointerMove = event => {
+        if (lastX !== null) {
+            wind = Math.max(
+                -4,
+                Math.min(4, wind + (event.clientX - lastX) * 0.04)
+            );
+        }
+
+        lastX = event.clientX;
+    };
+
+    const draw = () => {
+        wind *= 0.96;
+
+        const target = Math.round(width / 14 * amount);
+        let falling = 0;
+
+        drops.forEach(drop => {
+            if (!drop.burst) falling++;
+        });
+
+        if (falling < target && Math.random() < 0.3 * amount) {
+            drops.push(createDrop(false));
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = document.body.classList.contains("darkmode")
+            ? "rgba(255, 255, 255, 0.85)"
+            : "rgba(37, 99, 235, 0.28)";
+
+        for (let i = drops.length - 1; i >= 0; i--) {
+            const drop = drops[i];
+
+            drop.phase += 0.01;
+            drop.vy += (drop.vy0 - drop.vy) * 0.1;
+            drop.y += drop.vy;
+            drop.x += Math.sin(drop.phase) * drop.drift + wind * drop.r * 0.5;
+
+            if (drop.x < -10) drop.x = width + 10;
+            if (drop.x > width + 10) drop.x = -10;
+
+            if (drop.y > height + 10) {
+                if (!drop.burst && falling <= target) {
+                    drop.y = -10;
+                    drop.x = Math.random() * width;
+                } else {
+                    drops.splice(i, 1);
+                    continue;
+                }
+            }
+
+            ctx.beginPath();
+            ctx.arc(drop.x, drop.y, drop.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+    };
+
+    resize();
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    for (let i = 0; i < 160; i++) {
+        drops.push(createDrop(true, -Math.random() * height * 0.6));
+    }
+
+    draw();
 }
 
 function startSeasonalEffect() {
@@ -1371,4 +1575,7 @@ function setRandomGreeting() {
     el.textContent = greeting;
 }
 
-window.addEventListener("DOMContentLoaded", startSeasonalEffect);
+window.addEventListener("DOMContentLoaded", () => {
+    startSeasonalEffect();
+    startSnowDrops();
+});
