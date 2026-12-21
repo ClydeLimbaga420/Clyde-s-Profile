@@ -787,6 +787,29 @@ function renderLogosContent(content) {
     });
 }
 
+async function loadGithubRepoCount() {
+    const target = document.getElementById("githubRepoCount");
+
+    if (!target) return;
+
+    try {
+        const response = await fetch("https://api.github.com/users/ClydeLimbaga420");
+
+        if (!response.ok) {
+            target.textContent = "Unavailable";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (typeof data.public_repos === "number") {
+            target.textContent = String(data.public_repos);
+        }
+    } catch (error) {
+        target.textContent = "Unavailable";
+    }
+}
+
 function loadSiteContent() {
     const isPreview = new URLSearchParams(window.location.search).get("preview") === "draft";
 
@@ -842,6 +865,7 @@ window.addEventListener("DOMContentLoaded", () => {
     calculateAge();
     updateBirthdayCountdown();
     setRandomGreeting();
+    loadGithubRepoCount();
 
     const year = document.getElementById("year");
 
