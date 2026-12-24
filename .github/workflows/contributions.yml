@@ -111,14 +111,27 @@ jobs:
           fs.writeFileSync("contributions.json", JSON.stringify(output, null, 2) + "\n");
           console.log(`Fetched ${calendar.totalContributions} contributions for ${login}`);
           EOF
-      - name: Commit if changed
+      - name: Publish to contributions-data branch
+        env:
+          PUSH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+          WORK=$(mktemp -d)
+          cd "$WORK"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin contributions-data; then
+            git checkout -q -B contributions-data FETCH_HEAD
+          else
+            git checkout -q --orphan contributions-data
+          fi
+          cp "$GITHUB_WORKSPACE/contributions.json" contributions.json
           if [ -z "$(git status --porcelain -- contributions.json)" ]; then
             echo "No calendar changes"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add contributions.json
-          git commit -m "Update contribution calendar"
-          git push
+          git commit -q -m "Update contribution calendar"
+          git push -q origin HEAD:contributions-data

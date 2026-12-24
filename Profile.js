@@ -788,6 +788,7 @@ function renderLogosContent(content) {
 }
 
 const GITHUB_USERNAME = "ClydeLimbaga420";
+const CONTRIBUTIONS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/Clyde-s-Profile/contributions-data/contributions.json`;
 
 function formatContributionDate(dateString) {
     return new Date(`${dateString}T12:00:00`).toLocaleDateString("en-US", {
@@ -947,9 +948,9 @@ async function loadGithubContributions() {
         let data = null;
 
         try {
-            const localResponse = await fetch("contributions.json", { cache: "no-cache" });
-            if (localResponse.ok) {
-                data = await localResponse.json();
+            const response = await fetch(`${CONTRIBUTIONS_URL}?t=${Date.now()}`, { cache: "no-cache" });
+            if (response.ok) {
+                data = await response.json();
             }
         } catch (error) {
             data = null;

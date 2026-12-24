@@ -2201,6 +2201,7 @@ body.season-summer .image-glow {
 
 .contribution-grid {
     display: grid;
+    grid-auto-flow: column;
     grid-template-rows: repeat(7, var(--contribution-cell));
     gap: 3px;
 }
