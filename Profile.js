@@ -787,13 +787,203 @@ function renderLogosContent(content) {
     });
 }
 
+const GITHUB_USERNAME = "ClydeLimbaga420";
+
+function formatContributionDate(dateString) {
+    return new Date(`${dateString}T12:00:00`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+function renderContributionCalendar(contributions) {
+    const calendar = document.getElementById("contributionCalendar");
+    if (!calendar) return;
+
+    calendar.innerHTML = "";
+
+    const byDate = new Map();
+
+    contributions.forEach(entry => {
+        if (entry && entry.date) {
+            byDate.set(entry.date, entry);
+        }
+    });
+
+    const dates = Array.from(byDate.keys()).sort();
+
+    if (!dates.length) return;
+
+    const start = new Date(`${dates[0]}T12:00:00`);
+    const end = new Date(`${dates[dates.length - 1]}T12:00:00`);
+    const gridStart = new Date(start);
+    gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+
+    const totalWeeks = Math.ceil(((end - gridStart) / 86400000 + 1) / 7);
+
+    const months = document.createElement("div");
+    months.className = "contribution-months";
+    months.style.gridTemplateColumns = `repeat(${totalWeeks}, var(--contribution-cell))`;
+
+    const body = document.createElement("div");
+    body.className = "contribution-body";
+
+    const weekdays = document.createElement("div");
+    weekdays.className = "contribution-weekdays";
+
+    ["", "Mon", "", "Wed", "", "Fri", ""].forEach(label => {
+        const dayLabel = document.createElement("span");
+        dayLabel.textContent = label;
+        weekdays.appendChild(dayLabel);
+    });
+
+    const grid = document.createElement("div");
+    grid.className = "contribution-grid";
+    grid.style.gridTemplateColumns = `repeat(${totalWeeks}, var(--contribution-cell))`;
+
+    const cursor = new Date(gridStart);
+    let lastMonth = "";
+
+    for (let week = 0; week < totalWeeks; week++) {
+        let monthLabel = "";
+
+        for (let day = 0; day < 7; day++) {
+            const key = [
+                cursor.getFullYear(),
+                String(cursor.getMonth() + 1).padStart(2, "0"),
+                String(cursor.getDate()).padStart(2, "0")
+            ].join("-");
+
+            const entry = byDate.get(key);
+            const cell = document.createElement("span");
+            cell.className = "contribution-cell";
+
+            if (entry) {
+                const count = Number(entry.count) || 0;
+                const level = Math.max(0, Math.min(4, Number(entry.level) || 0));
+                const description = `${count} ${count === 1 ? "contribution" : "contributions"} on ${formatContributionDate(key)}`;
+
+                cell.dataset.level = String(level);
+                cell.title = description;
+            } else {
+                cell.classList.add("is-empty");
+            }
+
+            grid.appendChild(cell);
+
+            const monthKey = `${cursor.getFullYear()}-${cursor.getMonth()}`;
+
+            if (monthKey !== lastMonth && !monthLabel) {
+                monthLabel = cursor.toLocaleDateString("en-US", { month: "short" });
+            }
+
+            lastMonth = monthKey;
+            cursor.setDate(cursor.getDate() + 1);
+        }
+
+        const month = document.createElement("span");
+        month.className = "contribution-month";
+        month.textContent = monthLabel;
+        months.appendChild(month);
+    }
+
+    body.appendChild(weekdays);
+    body.appendChild(grid);
+    calendar.appendChild(months);
+    calendar.appendChild(body);
+}
+
+function renderContributionStats(contributions) {
+    const sorted = [...contributions].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    let total = 0;
+    let activeDays = 0;
+    let longest = 0;
+    let run = 0;
+    let previousRun = 0;
+
+    sorted.forEach(entry => {
+        const count = Number(entry.count) || 0;
+        total += count;
+
+        if (count > 0) {
+            activeDays++;
+            run++;
+            previousRun = run;
+
+            if (run > longest) {
+                longest = run;
+            }
+        } else {
+            run = 0;
+        }
+    });
+
+    const lastActive = sorted.length > 0 && (Number(sorted[sorted.length - 1].count) || 0) > 0;
+    const current = lastActive ? run : previousRun;
+
+    const totalEl = document.getElementById("contributionTotal");
+    const currentEl = document.getElementById("contributionCurrentStreak");
+    const longestEl = document.getElementById("contributionLongestStreak");
+    const activeEl = document.getElementById("contributionActiveDays");
+
+    if (totalEl) totalEl.textContent = total.toLocaleString();
+    if (currentEl) currentEl.textContent = `${current} ${current === 1 ? "day" : "days"}`;
+    if (longestEl) longestEl.textContent = `${longest} ${longest === 1 ? "day" : "days"}`;
+    if (activeEl) activeEl.textContent = `${activeDays} ${activeDays === 1 ? "day" : "days"}`;
+
+    const calendar = document.getElementById("contributionCalendar");
+
+    if (calendar) {
+        calendar.setAttribute("aria-label", `GitHub contribution calendar: ${total.toLocaleString()} contributions in the last year`);
+    }
+}
+
+async function loadGithubContributions() {
+    const status = document.getElementById("contributionStatus");
+
+    try {
+        let data = null;
+
+        try {
+            const localResponse = await fetch("contributions.json", { cache: "no-cache" });
+            if (localResponse.ok) {
+                data = await localResponse.json();
+            }
+        } catch (error) {
+            data = null;
+        }
+
+        if (!data || !Array.isArray(data.contributions) || !data.contributions.length) {
+            const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            data = await response.json();
+        }
+
+        const contributions = Array.isArray(data.contributions) ? data.contributions : [];
+        if (!contributions.length) throw new Error("No contribution data");
+
+        renderContributionCalendar(contributions);
+        renderContributionStats(contributions);
+
+        if (status) {
+            status.textContent = "Updated from GitHub";
+        }
+    } catch (error) {
+        if (status) {
+            status.textContent = "Contribution data is temporarily unavailable.";
+        }
+    }
+}
+
 async function loadGithubRepoCount() {
     const target = document.getElementById("githubRepoCount");
 
     if (!target) return;
 
     try {
-        const response = await fetch("https://api.github.com/users/ClydeLimbaga420");
+        const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
 
         if (!response.ok) {
             target.textContent = "Unavailable";
@@ -866,6 +1056,7 @@ window.addEventListener("DOMContentLoaded", () => {
     updateBirthdayCountdown();
     setRandomGreeting();
     loadGithubRepoCount();
+    loadGithubContributions();
 
     const year = document.getElementById("year");
 

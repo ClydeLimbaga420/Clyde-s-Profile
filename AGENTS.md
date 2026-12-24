@@ -17,13 +17,15 @@ There is no package manager, build, test, lint, or formatter. `package.json`, CI
 - `admin.html`, `admin.css`, `admin.js` — browser content editor. Edits save to `localStorage` immediately; use **Export content.js**, replace the repo file, and commit. The site's footer gear links here.
 - `Profile.css`, `Profile.js` — site styling and behavior, including the `renderSiteContent()` renderer in `Profile.js`.
 - `emailjs_template.html` — a mockup of the EmailJS message body. Reference only, never served.
-- Sections in order: `#home`, `#about`, `#projects`, `#academic`, `#skills`, `#education`, `#learning`, `#contact`.
+- Sections in order: `#home`, `#about`, `#contributions`, `#projects`, `#academic`, `#certificates`, `#skills`, `#education`, `#learning`, `#contact`.
 
 ## Gotchas
 
 **`content.js` is the source of truth.** `index.html` still contains the original hardcoded cards as a no-JS fallback, but `renderSiteContent()` (Profile.js) clears `#projectsGrid`, `#academicGrid`, `#heroSocials`, `#footerSocials`, `#emailList`, and `#logoWall`, then rebuilds them from `window.SITE_CONTENT` on load. Edit the data or the admin, not the fallback. Keep those container IDs stable.
 
 **Project grids paginate at six cards.** `CARDS_PER_PAGE` (`Profile.js:267`) controls Featured and Academic; `setupGridPagination()` hides the overflow with `.is-hidden` and injects a `.grid-nav` sibling with previous/next arrows only when a section has more than one page. The arrows are rebuilt on render, so don't hardcode them in `index.html`.
+
+**The contribution calendar reads `contributions.json`, refreshed daily by a GitHub Action.** `.github/workflows/contributions.yml` queries GitHub's GraphQL `contributionsCollection` on `viewer` for the last 365 days using a classic PAT with `read:user` stored as the `CONTRIBUTIONS_TOKEN` repo secret, then commits `contributions.json` when it changes (Netlify redeploys from that commit). The token must belong to `ClydeLimbaga420`, stay server-side, and the profile's "Include private contributions" setting must be on; querying `user(login:)` or using a fine-grained PAT returns public-only data. Without a working token the calendar shows ~276 instead of the ~461 on the owner's logged-in GitHub profile (private contributions and commits under other emails are excluded). `loadGithubContributions()` falls back to `github-contributions-api.jogruber.de/v4/<username>?y=last` if the JSON is missing, and `GITHUB_USERNAME` is shared with `loadGithubRepoCount()`. Colors come from `--contribution-0` through `--contribution-4` tokens in `Profile.css`.
 
 **Admin edits live in `localStorage["siteContentDraft"]` until published or exported.** **Publish** commits `content.js` directly to GitHub via the Contents API (repo `ClydeLimbaga420/Clyde-s-Profile`, branch `main`, path `content.js` by default); Netlify redeploys from that commit. It needs a fine-grained token with Contents: Read and write, stored in `localStorage["publishConfig"]` on the owner's browser only — it is not server-side auth. **Export content.js** still downloads the replacement for manual commits. Uploaded logo/avatar images are resized and stored as base64 data URLs inside `content.js`, so the file can grow quickly. Use **Reset draft** to discard browser changes and reload the committed file.
 

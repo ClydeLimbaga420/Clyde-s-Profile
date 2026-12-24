@@ -1,0 +1,124 @@
+name: Update contribution calendar
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate contributions.json
+        env:
+          GH_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
+          GH_USERNAME: ClydeLimbaga420
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+
+          const token = process.env.GH_TOKEN;
+          const login = process.env.GH_USERNAME;
+
+          if (!token) {
+            console.error("CONTRIBUTIONS_TOKEN secret is missing");
+            process.exit(1);
+          }
+
+          const now = new Date();
+          const from = new Date(now.getTime() - 365 * 86400000);
+          from.setUTCHours(0, 0, 0, 0);
+
+          const query = `query($from: DateTime!, $to: DateTime!) {
+            viewer {
+              login
+              contributionsCollection(from: $from, to: $to) {
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                      contributionLevel
+                    }
+                  }
+                }
+              }
+            }
+          }`;
+
+          const response = await fetch("https://api.github.com/graphql", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              query,
+              variables: { from: from.toISOString(), to: now.toISOString() }
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`GitHub GraphQL HTTP ${response.status}`);
+          }
+
+          const payload = await response.json();
+
+          if (payload.errors) {
+            throw new Error(payload.errors.map(error => error.message).join("; "));
+          }
+
+          const levels = {
+            NONE: 0,
+            FIRST_QUARTILE: 1,
+            SECOND_QUARTILE: 2,
+            THIRD_QUARTILE: 3,
+            FOURTH_QUARTILE: 4
+          };
+
+          const viewer = payload.data?.viewer;
+
+          if (viewer?.login !== login) {
+            throw new Error(`Token belongs to ${viewer?.login ?? "unknown"}, expected ${login}`);
+          }
+
+          const calendar = viewer.contributionsCollection?.contributionCalendar;
+
+          if (!calendar?.weeks) {
+            throw new Error("Missing contributionCalendar in response");
+          }
+
+          const contributions = calendar.weeks
+            .flatMap(week => week.contributionDays)
+            .map(day => ({
+              date: day.date,
+              count: day.contributionCount,
+              level: levels[day.contributionLevel] ?? 0
+            }))
+            .sort((a, b) => a.date.localeCompare(b.date));
+
+          const output = {
+            updatedAt: now.toISOString(),
+            total: calendar.totalContributions,
+            contributions
+          };
+
+          fs.writeFileSync("contributions.json", JSON.stringify(output, null, 2) + "\n");
+          console.log(`Fetched ${calendar.totalContributions} contributions for ${login}`);
+          EOF
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- contributions.json)" ]; then
+            echo "No calendar changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contributions.json
+          git commit -m "Update contribution calendar"
+          git push
