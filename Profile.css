@@ -90,7 +90,7 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 max(25px, calc((100% - 1150px) / 2));
+    padding: 0 max(25px, calc((100% - 1320px) / 2));
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
@@ -156,10 +156,11 @@ img {
 }
 
 .hero {
-    max-width: 1150px;
+    max-width: 1320px;
+    width: min(1320px, calc(100% - 48px));
     min-height: calc(100vh - 76px);
     margin: auto;
-    padding: 100px 25px;
+    padding: 100px 0;
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
     align-items: center;
@@ -167,7 +168,7 @@ img {
 }
 
 .hero-content {
-    max-width: 680px;
+    max-width: 760px;
 }
 
 .eyebrow {
@@ -208,7 +209,7 @@ img {
 }
 
 .hero-description {
-    max-width: 600px;
+    max-width: 680px;
     color: var(--text-secondary);
     font-size: 1rem;   /* was 1rem */
     line-height: 1.6;
@@ -370,7 +371,8 @@ body.darkmode .hero-photo:hover .dark-hover-photo {
 }
 
 .section {
-    max-width: 1050px;
+    max-width: 1320px;
+    width: min(1320px, calc(100% - 48px));
     margin: 50px auto;
     padding: 60px 50px;
     border: 1px solid var(--border);
@@ -388,7 +390,7 @@ body.darkmode .hero-photo:hover .dark-hover-photo {
 }
 
 .section-heading {
-    max-width: 650px;
+    max-width: 760px;
     margin-bottom: 50px;
 }
 
@@ -856,7 +858,8 @@ body.darkmode .hero-photo:hover .dark-hover-photo {
 }
 
 .contact-section {
-    max-width: 1050px;
+    max-width: 1320px;
+    width: min(1320px, calc(100% - 48px));
     margin: 50px auto;
     padding: 70px 50px;
     border-radius: 20px;
@@ -874,7 +877,7 @@ body.darkmode .hero-photo:hover .dark-hover-photo {
 }
 
 .contact-content {
-    max-width: 750px;
+    max-width: 900px;
     margin: auto;
     text-align: center;
 }
@@ -957,7 +960,8 @@ footer {
 }
 
 .footer-inner {
-    max-width: 1050px;
+    max-width: 1320px;
+    width: min(1320px, calc(100% - 48px));
     margin: auto;
     display: flex;
     justify-content: space-between;
@@ -990,7 +994,8 @@ footer {
 }
 
 .footer-bottom {
-    max-width: 1050px;
+    max-width: 1320px;
+    width: min(1320px, calc(100% - 48px));
     margin: 30px auto 0;
     padding-top: 20px;
     border-top: 1px solid var(--border);
