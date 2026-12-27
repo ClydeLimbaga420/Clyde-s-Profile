@@ -2256,9 +2256,19 @@ body.season-summer .image-glow {
     gap: 12px;
 }
 
+.contribution-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
 .contribution-status {
     font-size: 0.75rem;
     color: var(--text-muted);
+}
+
+.contribution-next-refresh {
+    opacity: 0.85;
 }
 
 .contribution-legend {

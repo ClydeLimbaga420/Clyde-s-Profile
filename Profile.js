@@ -548,6 +548,7 @@ function setupCertificatesCarousel(track, cards) {
     let index = 0;
     let paused = false;
     let scrollTimer = null;
+let contributionRefreshTimer = null;
 
     const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -789,6 +790,7 @@ function renderLogosContent(content) {
 
 const GITHUB_USERNAME = "ClydeLimbaga420";
 const CONTRIBUTIONS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/Clyde-s-Profile/contributions-data/contributions.json`;
+const CONTRIBUTION_REFRESH_CRON = { hourUtc: 3, minuteUtc: 23 };
 
 function formatContributionDate(dateString) {
     return new Date(`${dateString}T12:00:00`).toLocaleDateString("en-US", {
@@ -895,6 +897,54 @@ function renderContributionCalendar(contributions) {
     calendar.appendChild(body);
 }
 
+function getNextContributionRefresh(now = new Date()) {
+    const next = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate(),
+        CONTRIBUTION_REFRESH_CRON.hourUtc,
+        CONTRIBUTION_REFRESH_CRON.minuteUtc,
+        0,
+        0
+    ));
+
+    if (next <= now) {
+        next.setUTCDate(next.getUTCDate() + 1);
+    }
+
+    return next;
+}
+
+function formatContributionCountdown(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+        return `${hours}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+    }
+
+    return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+}
+
+function startContributionRefreshCountdown() {
+    const target = document.getElementById("contributionNextRefresh");
+    if (!target) return;
+
+    const update = () => {
+        const now = new Date();
+        const next = getNextContributionRefresh(now);
+        const localTime = next.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        target.textContent = `Next refresh in ${formatContributionCountdown(next - now)} (${localTime} local)`;
+        target.title = `Scheduled GitHub Action: daily at 03:23 UTC (${localTime} local)`;
+    };
+
+    update();
+    if (contributionRefreshTimer) clearInterval(contributionRefreshTimer);
+    contributionRefreshTimer = setInterval(update, 1000);
+}
+
 function renderContributionStats(contributions) {
     const sorted = [...contributions].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
@@ -969,7 +1019,15 @@ async function loadGithubContributions() {
         renderContributionStats(contributions);
 
         if (status) {
-            status.textContent = "Updated from GitHub";
+            if (data && data.updatedAt) {
+                const updated = new Date(data.updatedAt);
+                const updatedLabel = Number.isNaN(updated.getTime())
+                    ? "Updated from GitHub"
+                    : `Updated ${updated.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+                status.textContent = updatedLabel;
+            } else {
+                status.textContent = "Updated from GitHub";
+            }
         }
     } catch (error) {
         if (status) {
@@ -1058,6 +1116,7 @@ window.addEventListener("DOMContentLoaded", () => {
     setRandomGreeting();
     loadGithubRepoCount();
     loadGithubContributions();
+    startContributionRefreshCountdown();
 
     const year = document.getElementById("year");
 
