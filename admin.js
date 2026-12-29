@@ -15,10 +15,10 @@
     const PASSWORD_FALLBACK_HASH = "af2eedc4";
     const UNLOCK_KEY = "adminUnlocked";
 
-    const embedded = normalize(deepClone(window.SITE_CONTENT || emptyContent()));
+    const embedded = normalize(deepClone(window.SITE_CONTENT || {}));
     const draft = loadDraft();
 
-    let state = draft ? normalize(draft) : deepClone(embedded);
+    let state = draft ? normalize(draft, embedded) : deepClone(embedded);
     let editing = { project: null, person: null, logo: null };
     let pendingProjectImage = "";
     let pendingPersonImage = "";
@@ -42,6 +42,49 @@
     function emptyContent() {
         return {
             version: 1,
+            profile: {
+                brandLetter: "",
+                brandName: "",
+                brandAcronym: "",
+                pageTitle: "",
+                metaDescription: "",
+                footerBrand: "",
+                footerTagline: "",
+                copyrightName: "",
+                copyrightNote: ""
+            },
+            navigation: [],
+            hero: {
+                eyebrow: "",
+                greeting: "",
+                name: "",
+                headline: "",
+                description: "",
+                buttons: [],
+                photoLight: "",
+                photoLightHover: "",
+                photoDark: "",
+                photoDarkHover: ""
+            },
+            about: {
+                label: "",
+                title: "",
+                subtitle: "",
+                paragraphs: [],
+                birthday: "",
+                detailLabels: {
+                    location: "",
+                    email: "",
+                    birthday: "",
+                    status: "",
+                    repos: ""
+                }
+            },
+            sections: {},
+            skills: [],
+            education: [],
+            learning: [],
+            certificates: [],
             projects: [],
             people: [],
             contacts: {
@@ -54,15 +97,192 @@
         };
     }
 
-    function normalize(raw) {
+    function pick(raw, base, key) {
+        if (raw && Object.prototype.hasOwnProperty.call(raw, key)) {
+            return raw[key];
+        }
+
+        return base ? base[key] : undefined;
+    }
+
+    function pickArray(raw, base, key) {
+        const value = pick(raw, base, key);
+
+        return Array.isArray(value) ? value : [];
+    }
+
+    function normalizeHeading(raw, base) {
+        const heading = raw && typeof raw === "object" ? raw : {};
+        const fallback = base && typeof base === "object" ? base : {};
+
+        return {
+            label: text(pick(heading, fallback, "label")),
+            title: text(pick(heading, fallback, "title")),
+            subtitle: text(pick(heading, fallback, "subtitle"))
+        };
+    }
+
+    function normalize(raw, base) {
         const content = raw && typeof raw === "object" ? raw : {};
-        const contacts = content.contacts && typeof content.contacts === "object"
-            ? content.contacts
-            : {};
+        const fallback = base && typeof base === "object"
+            ? base
+            : emptyContent();
+        const profile = pick(content, fallback, "profile") || {};
+        const profileBase = fallback.profile || {};
+        const hero = pick(content, fallback, "hero") || {};
+        const heroBase = fallback.hero || {};
+        const about = pick(content, fallback, "about") || {};
+        const aboutBase = fallback.about || {};
+        const detailLabels = about.detailLabels || {};
+        const detailBase = aboutBase.detailLabels || {};
+        const sections = pick(content, fallback, "sections") || {};
+        const sectionsBase = fallback.sections || {};
+        const sectionKeys = new Set([
+            ...Object.keys(sectionsBase),
+            ...Object.keys(sections)
+        ]);
+        const normalizedSections = {};
+
+        sectionKeys.forEach(key => {
+            const heading = normalizeHeading(sections[key], sectionsBase[key]);
+
+            normalizedSections[key] = key === "contributions"
+                ? Object.assign(heading, {
+                    profileUrl: text(pick(
+                        sections.contributions || {},
+                        sectionsBase.contributions || {},
+                        "profileUrl"
+                    )),
+                    profileLabel: text(pick(
+                        sections.contributions || {},
+                        sectionsBase.contributions || {},
+                        "profileLabel"
+                    ))
+                })
+                : key === "contact"
+                    ? Object.assign(heading, {
+                        submitLabel: text(pick(
+                            sections.contact || {},
+                            sectionsBase.contact || {},
+                            "submitLabel"
+                        ))
+                    })
+                    : heading;
+        });
+
+        const contacts = pick(content, fallback, "contacts") || {};
+        const contactsBase = fallback.contacts || {};
 
         return {
             version: 1,
-            projects: (Array.isArray(content.projects) ? content.projects : [])
+            profile: {
+                brandLetter: text(pick(profile, profileBase, "brandLetter")),
+                brandName: text(pick(profile, profileBase, "brandName")),
+                brandAcronym: text(pick(profile, profileBase, "brandAcronym")),
+                pageTitle: text(pick(profile, profileBase, "pageTitle")),
+                metaDescription: text(pick(profile, profileBase, "metaDescription")),
+                footerBrand: text(pick(profile, profileBase, "footerBrand")),
+                footerTagline: text(pick(profile, profileBase, "footerTagline")),
+                copyrightName: text(pick(profile, profileBase, "copyrightName")),
+                copyrightNote: text(pick(profile, profileBase, "copyrightNote"))
+            },
+            navigation: pickArray(content, fallback, "navigation")
+                .filter(item => item && typeof item === "object")
+                .map((item, index) => ({
+                    id: text(item.id) || "nav-" + (index + 1),
+                    label: text(item.label)
+                })),
+            hero: {
+                eyebrow: text(pick(hero, heroBase, "eyebrow")),
+                greeting: text(pick(hero, heroBase, "greeting")),
+                name: text(pick(hero, heroBase, "name")),
+                headline: text(pick(hero, heroBase, "headline")),
+                description: text(pick(hero, heroBase, "description")),
+                buttons: pickArray(hero, heroBase, "buttons")
+                    .filter(button => button && typeof button === "object")
+                    .map(button => ({
+                        label: text(button.label),
+                        href: text(button.href),
+                        icon: text(button.icon),
+                        style: button.style === "primary" ? "primary" : "secondary"
+                    })),
+                photoLight: text(pick(hero, heroBase, "photoLight")),
+                photoLightHover: text(pick(hero, heroBase, "photoLightHover")),
+                photoDark: text(pick(hero, heroBase, "photoDark")),
+                photoDarkHover: text(pick(hero, heroBase, "photoDarkHover"))
+            },
+            about: {
+                label: text(pick(about, aboutBase, "label")),
+                title: text(pick(about, aboutBase, "title")),
+                subtitle: text(pick(about, aboutBase, "subtitle")),
+                paragraphs: pickArray(about, aboutBase, "paragraphs")
+                    .map(text)
+                    .filter(Boolean),
+                birthday: text(pick(about, aboutBase, "birthday")),
+                detailLabels: {
+                    location: text(pick(detailLabels, detailBase, "location")),
+                    email: text(pick(detailLabels, detailBase, "email")),
+                    birthday: text(pick(detailLabels, detailBase, "birthday")),
+                    status: text(pick(detailLabels, detailBase, "status")),
+                    repos: text(pick(detailLabels, detailBase, "repos"))
+                }
+            },
+            sections: normalizedSections,
+            skills: pickArray(content, fallback, "skills")
+                .filter(item => item && typeof item === "object")
+                .map((item, index) => ({
+                    id: text(item.id) || "skill-" + (index + 1),
+                    icon: text(item.icon) || DEFAULT_ICON,
+                    title: text(item.title),
+                    tags: Array.isArray(item.tags)
+                        ? item.tags.map(text).filter(Boolean)
+                        : []
+                })),
+            education: pickArray(content, fallback, "education")
+                .filter(item => item && typeof item === "object")
+                .map((item, index) => ({
+                    id: text(item.id) || "education-" + (index + 1),
+                    date: text(item.date),
+                    school: text(item.school),
+                    title: text(item.title),
+                    description: text(item.description)
+                })),
+            learning: pickArray(content, fallback, "learning")
+                .filter(item => item && typeof item === "object")
+                .map((item, index) => ({
+                    id: text(item.id) || "learning-" + (index + 1),
+                    icon: text(item.icon) || DEFAULT_ICON,
+                    title: text(item.title),
+                    description: text(item.description),
+                    status: text(item.status)
+                })),
+            certificates: pickArray(content, fallback, "certificates")
+                .map((item, index) => {
+                    if (typeof item === "string") {
+                        return {
+                            id: "certificate-" + (index + 1),
+                            title: item
+                                .split(/[\\/]/)
+                                .pop()
+                                .replace(/\.[^.]+$/, "")
+                                .replace(/[-_]+/g, " ")
+                                .trim(),
+                            image: item,
+                            url: ""
+                        };
+                    }
+
+                    return item && typeof item === "object"
+                        ? {
+                            id: text(item.id) || "certificate-" + (index + 1),
+                            title: text(item.title),
+                            image: text(item.image),
+                            url: text(item.url)
+                        }
+                        : null;
+                })
+                .filter(Boolean),
+            projects: pickArray(content, fallback, "projects")
                 .filter(project => project && typeof project === "object")
                 .map((project, index) => ({
                     id: text(project.id) || "project-" + (index + 1),
@@ -84,7 +304,7 @@
                         ? project.contributors.map(String)
                         : []
                 })),
-            people: (Array.isArray(content.people) ? content.people : [])
+            people: pickArray(content, fallback, "people")
                 .filter(person => person && typeof person === "object")
                 .map((person, index) => ({
                     id: text(person.id) || "person-" + (index + 1),
@@ -95,12 +315,12 @@
                     avatarImage: text(person.avatarImage)
                 })),
             contacts: {
-                location: text(contacts.location),
-                status: text(contacts.status),
-                emails: Array.isArray(contacts.emails)
-                    ? contacts.emails.map(text).filter(Boolean)
-                    : [],
-                socials: (Array.isArray(contacts.socials) ? contacts.socials : [])
+                location: text(pick(contacts, contactsBase, "location")),
+                status: text(pick(contacts, contactsBase, "status")),
+                emails: pickArray(contacts, contactsBase, "emails")
+                    .map(text)
+                    .filter(Boolean),
+                socials: pickArray(contacts, contactsBase, "socials")
                     .filter(social => social && typeof social === "object")
                     .map((social, index) => ({
                         id: text(social.id) || "social-" + (index + 1),
@@ -111,7 +331,7 @@
                         footer: social.footer !== false
                     }))
             },
-            logos: (Array.isArray(content.logos) ? content.logos : [])
+            logos: pickArray(content, fallback, "logos")
                 .filter(logo => logo && typeof logo === "object")
                 .map((logo, index) => ({
                     id: text(logo.id) || "logo-" + (index + 1),
@@ -1225,7 +1445,7 @@
                 return;
             }
 
-            state = normalize(parsed);
+            state = normalize(parsed, embedded);
             editing = { project: null, person: null, logo: null };
 
             persistDraft();
@@ -1240,12 +1460,607 @@
         reader.readAsText(file);
     }
 
+    function getPath(obj, path) {
+        return path.split(".").reduce((value, key) => {
+            return value && typeof value === "object" ? value[key] : undefined;
+        }, obj);
+    }
+
+    function setPath(obj, path, value) {
+        const keys = path.split(".");
+        let target = obj;
+
+        for (let index = 0; index < keys.length - 1; index++) {
+            const key = keys[index];
+
+            if (!target[key] || typeof target[key] !== "object") {
+                target[key] = {};
+            }
+
+            target = target[key];
+        }
+
+        target[keys[keys.length - 1]] = value;
+    }
+
+    function renderBoundFields() {
+        document.querySelectorAll("[data-path]").forEach(input => {
+            const value = getPath(state, input.dataset.path);
+
+            if (input.type === "checkbox") {
+                input.checked = Boolean(value);
+            } else if (Array.isArray(value)) {
+                const separator = input.dataset.format === "blocks"
+                    ? "\n\n"
+                    : input.dataset.format === "tags"
+                        ? ", "
+                        : "\n";
+
+                input.value = value.join(separator);
+            } else {
+                input.value = value == null ? "" : String(value);
+            }
+        });
+    }
+
+    function bindBoundFields() {
+        ["siteForm", "heroForm", "aboutForm", "headingsForm"].forEach(id => {
+            $(id).addEventListener("submit", event => event.preventDefault());
+        });
+
+        document.addEventListener("input", event => {
+            const input = event.target.closest("[data-path]");
+
+            if (!input) return;
+
+            const format = input.dataset.format;
+            let value = input.value;
+
+            if (format === "blocks") {
+                value = value
+                    .split(/\r?\n\s*\r?\n/)
+                    .map(text)
+                    .filter(Boolean);
+            } else if (format === "tags") {
+                value = splitTags(value);
+            } else if (format === "lines") {
+                value = value
+                    .split(/\r?\n/)
+                    .map(text)
+                    .filter(Boolean);
+            }
+
+            setPath(state, input.dataset.path, value);
+            scheduleSave();
+        });
+    }
+
+    function renderSimpleRows(containerId, items, fields) {
+        const wrap = $(containerId);
+
+        if (!wrap) return;
+
+        wrap.innerHTML = "";
+
+        if (!items.length) {
+            wrap.appendChild(el("p", "empty small", "Nothing added yet. Click Add."));
+            return;
+        }
+
+        items.forEach((item, index) => {
+            const row = el("div", "social-row flex-row");
+
+            row.dataset.index = index;
+
+            fields.forEach(field => {
+                let input;
+
+                if (field.options) {
+                    input = document.createElement("select");
+
+                    field.options.forEach(option => {
+                        const choice = document.createElement("option");
+
+                        choice.value = option.value;
+                        choice.textContent = option.label;
+                        input.appendChild(choice);
+                    });
+                } else {
+                    input = document.createElement("input");
+
+                    input.type = "text";
+                    input.placeholder = field.placeholder || "";
+
+                    if (field.list) {
+                        input.setAttribute("list", field.list);
+                    }
+                }
+
+                input.dataset.field = field.key;
+                input.value = item[field.key] == null
+                    ? ""
+                    : String(item[field.key]);
+
+                row.appendChild(input);
+            });
+
+            row.appendChild(actionButton(
+                "Remove",
+                "fa-xmark",
+                () => {
+                    items.splice(index, 1);
+                    persistDraft();
+                    renderSimpleRows(containerId, items, fields);
+                    toast("Entry removed");
+                },
+                false,
+                "danger"
+            ));
+
+            wrap.appendChild(row);
+        });
+    }
+
+    const NAV_FIELDS = [
+        { key: "label", placeholder: "Label" },
+        { key: "id", placeholder: "about", list: "sectionIdOptions" }
+    ];
+
+    const HERO_BUTTON_FIELDS = [
+        { key: "label", placeholder: "Button text" },
+        { key: "href", placeholder: "#projects" },
+        { key: "icon", placeholder: "fas fa-arrow-right" },
+        {
+            key: "style",
+            options: [
+                { value: "secondary", label: "Secondary" },
+                { value: "primary", label: "Primary" }
+            ]
+        }
+    ];
+
+    const HERO_PHOTOS = [
+        { key: "photoLight", label: "Light photo" },
+        { key: "photoLightHover", label: "Light hover photo" },
+        { key: "photoDark", label: "Dark photo" },
+        { key: "photoDarkHover", label: "Dark hover photo" }
+    ];
+
+    function setupCollection(config) {
+        let editingId = null;
+        let pendingImage = "";
+
+        const form = $(config.formId);
+        const list = $(config.listId);
+        const titleNode = $(config.titleId);
+        const fields = Array.from(form.querySelectorAll("[data-cfield]"));
+        const items = () => state[config.key];
+
+        function writeForm(item) {
+            fields.forEach(input => {
+                const key = input.dataset.cfield;
+                const defaultValue = config.defaults
+                    ? config.defaults()[key]
+                    : "";
+
+                if (key === "id") {
+                    input.value = item ? item.id : "";
+                    return;
+                }
+
+                if (key === "image" && config.image) {
+                    const value = item ? text(item.image) : "";
+
+                    input.value = /^data:image\//i.test(value) ? "" : value;
+                    return;
+                }
+
+                const value = item
+                    ? item[key]
+                    : defaultValue;
+
+                if (Array.isArray(value)) {
+                    input.value = value.join(
+                        input.dataset.format === "tags" ? ", " : "\n"
+                    );
+                } else {
+                    input.value = value == null ? "" : String(value);
+                }
+            });
+
+            if (config.image) {
+                pendingImage = item ? text(item.image) : "";
+                setPreview(
+                    config.image.preview,
+                    pendingImage,
+                    config.label + " preview"
+                );
+            }
+        }
+
+        function readForm() {
+            const item = {};
+
+            fields.forEach(input => {
+                const key = input.dataset.cfield;
+
+                if (key === "id") return;
+                if (key === "image" && config.image) {
+                    item.image = pendingImage;
+                    return;
+                }
+
+                let value = text(input.value);
+
+                if (input.dataset.format === "tags") {
+                    value = splitTags(value);
+                }
+
+                item[key] = value;
+            });
+
+            if (config.image) {
+                item.image = pendingImage;
+            }
+
+            return item;
+        }
+
+        function clear() {
+            editingId = null;
+            form.reset();
+            titleNode.textContent = "New " + config.label;
+            writeForm(null);
+            renderList();
+        }
+
+        function renderList() {
+            list.innerHTML = "";
+
+            if (!items().length) {
+                list.appendChild(el("p", "empty", config.emptyText));
+                return;
+            }
+
+            items().forEach((item, index) => {
+                list.appendChild(makeListItem({
+                    title: config.itemTitle(item),
+                    meta: config.itemMeta ? config.itemMeta(item) : "",
+                    thumb: config.image ? item.image : "",
+                    index: index,
+                    total: items().length,
+                    editing: editingId === item.id,
+                    onMove: delta => {
+                        if (moveItem(items(), index, delta)) {
+                            persistDraft();
+                            renderList();
+                        }
+                    },
+                    onEdit: () => edit(item.id),
+                    onDelete: () => remove(item.id)
+                }));
+            });
+        }
+
+        function edit(id) {
+            const item = items().find(entry => entry.id === id);
+
+            if (!item) return;
+
+            editingId = item.id;
+            titleNode.textContent = "Edit " + config.label;
+            writeForm(item);
+            renderList();
+        }
+
+        function remove(id) {
+            const item = items().find(entry => entry.id === id);
+
+            if (!item) return;
+
+            if (!confirm(
+                "Delete " + config.label + " \"" +
+                (config.itemTitle(item) || "Untitled") + "\"?"
+            )) {
+                return;
+            }
+
+            state[config.key] = items().filter(entry => entry.id !== id);
+
+            if (editingId === id) {
+                clear();
+            }
+
+            persistDraft();
+            renderList();
+            toast(config.label + " deleted");
+        }
+
+        function save() {
+            const item = readForm();
+
+            if (config.validate && !config.validate(item)) {
+                toast(config.validateError || "Please fill in the required fields.", "error");
+                return;
+            }
+
+            item.id = editingId || makeId(
+                config.prefix,
+                config.idSource ? config.idSource(item) : item.title,
+                items()
+            );
+
+            if (editingId) {
+                const index = items().findIndex(entry => entry.id === editingId);
+
+                if (index >= 0) {
+                    items()[index] = item;
+                }
+            } else {
+                items().push(item);
+            }
+
+            persistDraft();
+            clear();
+            toast(config.label + " saved");
+        }
+
+        function bind() {
+            $(config.newId).addEventListener("click", () => {
+                clear();
+                const first = form.querySelector("input:not([type=hidden])");
+                if (first) first.focus();
+            });
+
+            $(config.cancelId).addEventListener("click", clear);
+
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                save();
+            });
+
+            if (config.image) {
+                const image = config.image;
+
+                $(image.urlInput).addEventListener("input", event => {
+                    const value = event.target.value.trim();
+                    if (/^data:image\//i.test(value)) return;
+
+                    pendingImage = value;
+                    setPreview(image.preview, pendingImage, config.label + " preview");
+                });
+
+                $(image.fileInput).addEventListener("change", async event => {
+                    const file = event.target.files && event.target.files[0];
+
+                    if (!file) return;
+
+                    try {
+                        pendingImage = await resizeImage(file, image.maxSize);
+                        $(image.urlInput).value = "";
+                        setPreview(
+                            image.preview,
+                            pendingImage,
+                            config.label + " preview"
+                        );
+                        toast(config.label + " image ready. Click Save.");
+                    } catch (error) {
+                        toast(error.message || "Could not process that image.", "error");
+                    }
+
+                    event.target.value = "";
+                });
+
+                $(image.clear).addEventListener("click", () => {
+                    pendingImage = "";
+                    $(image.urlInput).value = "";
+                    setPreview(image.preview, "", config.label + " preview");
+                });
+            }
+        }
+
+        return { clear: clear, bind: bind };
+    }
+
+    const collections = [
+        {
+            key: "skills",
+            prefix: "skill",
+            label: "category",
+            listId: "skillList",
+            formId: "skillForm",
+            titleId: "skillFormTitle",
+            newId: "newSkill",
+            cancelId: "cancelSkill",
+            emptyText: "No skill categories yet. Click New to add one.",
+            itemTitle: item => item.title || "Untitled category",
+            itemMeta: item => item.tags.join(", "),
+            defaults: () => ({ icon: DEFAULT_ICON, title: "", tags: [] }),
+            validate: item => Boolean(item.title),
+            validateError: "A category needs a title."
+        },
+        {
+            key: "education",
+            prefix: "education",
+            label: "entry",
+            listId: "educationList",
+            formId: "educationForm",
+            titleId: "educationFormTitle",
+            newId: "newEducation",
+            cancelId: "cancelEducation",
+            emptyText: "No education entries yet. Click New to add one.",
+            itemTitle: item => item.school || "Untitled school",
+            itemMeta: item => [item.date, item.title].filter(Boolean).join(" \u2022 "),
+            defaults: () => ({ date: "", school: "", title: "", description: "" }),
+            validate: item => Boolean(item.school),
+            validateError: "An entry needs a school name.",
+            idSource: item => item.school
+        },
+        {
+            key: "learning",
+            prefix: "learning",
+            label: "card",
+            listId: "learningList",
+            formId: "learningForm",
+            titleId: "learningFormTitle",
+            newId: "newLearning",
+            cancelId: "cancelLearning",
+            emptyText: "No learning cards yet. Click New to add one.",
+            itemTitle: item => item.title || "Untitled card",
+            itemMeta: item => item.status,
+            defaults: () => ({ icon: DEFAULT_ICON, title: "", description: "", status: "" }),
+            validate: item => Boolean(item.title),
+            validateError: "A card needs a title."
+        },
+        {
+            key: "certificates",
+            prefix: "certificate",
+            label: "certificate",
+            listId: "certificateList",
+            formId: "certificateForm",
+            titleId: "certificateFormTitle",
+            newId: "newCertificate",
+            cancelId: "cancelCertificate",
+            emptyText: "No certificates yet. Click New to add one.",
+            itemTitle: item => item.title || "Untitled certificate",
+            itemMeta: item => item.url || (item.image ? "Image attached" : "No image"),
+            defaults: () => ({ title: "", image: "", url: "" }),
+            validate: item => Boolean(item.title || item.image),
+            validateError: "A certificate needs a title or an image.",
+            idSource: item => item.title || "certificate",
+            image: {
+                urlInput: "certificateImageUrl",
+                fileInput: "certificateImageFile",
+                preview: "certificateImagePreview",
+                clear: "certificateImageClear",
+                maxSize: 800
+            }
+        }
+    ];
+
+    function bindSimpleRows() {
+        const targets = [
+            {
+                id: "navRows",
+                items: () => state.navigation,
+                fields: NAV_FIELDS,
+                blank: () => ({ id: "", label: "" }),
+                message: "Navigation link added"
+            },
+            {
+                id: "heroButtonRows",
+                items: () => state.hero.buttons,
+                fields: HERO_BUTTON_FIELDS,
+                blank: () => ({
+                    label: "",
+                    href: "#",
+                    icon: "",
+                    style: "secondary"
+                }),
+                message: "Hero button added"
+            }
+        ];
+
+        targets.forEach(target => {
+            const wrap = $(target.id);
+
+            const onChange = event => {
+                const input = event.target.closest("[data-field]");
+
+                if (!input) return;
+
+                const row = input.closest(".flex-row");
+
+                if (!row) return;
+
+                const item = target.items()[Number(row.dataset.index)];
+
+                if (!item) return;
+
+                item[input.dataset.field] = input.value;
+                scheduleSave();
+            };
+
+            wrap.addEventListener("input", onChange);
+            wrap.addEventListener("change", onChange);
+
+            $("add" + (target.id === "navRows" ? "Nav" : "HeroButton"))
+                .addEventListener("click", () => {
+                    target.items().push(target.blank());
+                    persistDraft();
+                    renderSimpleRows(target.id, target.items(), target.fields);
+                    toast(target.message);
+                });
+        });
+    }
+
+    function bindHeroPhotos() {
+        HERO_PHOTOS.forEach(photo => {
+            const prefix = "hero" + photo.key.charAt(0).toUpperCase()
+                + photo.key.slice(1);
+            const urlInput = document.querySelector(
+                '[data-path="hero.' + photo.key + '"]'
+            );
+            const fileInput = $(prefix + "File");
+            const preview = $(prefix + "Preview");
+            const clear = $(prefix + "Clear");
+
+            urlInput.addEventListener("input", event => {
+                setPreview(
+                    preview.id,
+                    event.target.value.trim(),
+                    photo.label + " preview"
+                );
+            });
+
+            fileInput.addEventListener("change", async event => {
+                const file = event.target.files && event.target.files[0];
+
+                if (!file) return;
+
+                try {
+                    state.hero[photo.key] = await resizeImage(file, 800);
+                    urlInput.value = "";
+                    setPreview(
+                        preview.id,
+                        state.hero[photo.key],
+                        photo.label + " preview"
+                    );
+                    persistDraft();
+                    toast(photo.label + " uploaded");
+                } catch (error) {
+                    toast(error.message || "Could not process that image.", "error");
+                }
+
+                event.target.value = "";
+            });
+
+            clear.addEventListener("click", () => {
+                state.hero[photo.key] = "";
+                urlInput.value = "";
+                setPreview(preview.id, "", photo.label + " preview");
+                persistDraft();
+            });
+
+            setPreview(preview.id, state.hero[photo.key], photo.label + " preview");
+        });
+    }
+
+    const collectionEditors = {};
+
     function renderAll() {
+        renderBoundFields();
+        renderSimpleRows("navRows", state.navigation, NAV_FIELDS);
+        renderSimpleRows("heroButtonRows", state.hero.buttons, HERO_BUTTON_FIELDS);
         renderProjectList();
         renderPersonList();
         renderLogoList();
         renderProjectContributors();
         renderContactsForm();
+        collections.forEach(collection => {
+            const editor = collectionEditors[collection.key];
+            if (editor) editor.clear();
+        });
 
         if ($("publishRepo") && !$("publishRepo").value) {
             const config = loadPublishConfig();
@@ -1571,10 +2386,21 @@
         if (adminStarted) return;
 
         adminStarted = true;
+
+        collections.forEach(config => {
+            collectionEditors[config.key] = setupCollection(config);
+        });
+
         renderAll();
         clearProjectForm();
         clearPersonForm();
         clearLogoForm();
+        bindBoundFields();
+        bindSimpleRows();
+        bindHeroPhotos();
+        collections.forEach(config => {
+            collectionEditors[config.key].bind();
+        });
         bindEvents();
 
         setSaveState(

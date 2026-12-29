@@ -131,7 +131,22 @@
 
 <nav class="admin-tabs" id="adminTabs" aria-label="Content types">
 
-    <button class="tab active" type="button" data-tab="projects">
+    <button class="tab active" type="button" data-tab="profile">
+        <i class="fas fa-user"></i>
+        Profile & Hero
+    </button>
+
+    <button class="tab" type="button" data-tab="about">
+        <i class="fas fa-id-card"></i>
+        About & Bio
+    </button>
+
+    <button class="tab" type="button" data-tab="headings">
+        <i class="fas fa-heading"></i>
+        Headings
+    </button>
+
+    <button class="tab" type="button" data-tab="projects">
         <i class="fas fa-folder"></i>
         Projects
     </button>
@@ -146,6 +161,26 @@
         Contacts
     </button>
 
+    <button class="tab" type="button" data-tab="skills">
+        <i class="fas fa-toolbox"></i>
+        Skills
+    </button>
+
+    <button class="tab" type="button" data-tab="education">
+        <i class="fas fa-graduation-cap"></i>
+        Education
+    </button>
+
+    <button class="tab" type="button" data-tab="learning">
+        <i class="fas fa-book-open"></i>
+        Learning
+    </button>
+
+    <button class="tab" type="button" data-tab="certificates">
+        <i class="fas fa-award"></i>
+        Certificates
+    </button>
+
     <button class="tab" type="button" data-tab="logos">
         <i class="fas fa-shapes"></i>
         Logos
@@ -155,7 +190,642 @@
 
 <main class="admin-main">
 
-<section class="tab-panel active" data-panel="projects">
+<section class="tab-panel active" data-panel="profile">
+
+    <div class="panel-grid two-equal">
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Site identity</h2>
+                    <p class="panel-hint">
+                        Name, branding, navigation links, and footer text.
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="siteForm" class="editor-form">
+
+                <div class="form-row three">
+
+                    <label>
+                        Logo letter
+                        <input type="text" data-path="profile.brandLetter">
+                    </label>
+
+                    <label>
+                        Logo name
+                        <input type="text" data-path="profile.brandName">
+                    </label>
+
+                    <label>
+                        Logo acronym
+                        <input type="text" data-path="profile.brandAcronym">
+                    </label>
+
+                </div>
+
+                <label>
+                    Page title
+                    <input type="text" data-path="profile.pageTitle">
+                </label>
+
+                <label>
+                    Meta description
+                    <textarea rows="2" data-path="profile.metaDescription"></textarea>
+                </label>
+
+                <div class="form-row">
+
+                    <label>
+                        Footer brand
+                        <input type="text" data-path="profile.footerBrand">
+                    </label>
+
+                    <label>
+                        Footer tagline
+                        <input type="text" data-path="profile.footerTagline">
+                    </label>
+
+                </div>
+
+                <div class="form-row">
+
+                    <label>
+                        Copyright name
+                        <input type="text" data-path="profile.copyrightName">
+                    </label>
+
+                    <label>
+                        Copyright note
+                        <input type="text" data-path="profile.copyrightNote">
+                    </label>
+
+                </div>
+
+                <div class="panel-head sub">
+
+                    <div>
+                        <h3>Navigation links</h3>
+                        <p class="panel-hint">
+                            Section ID links to that section on the page.
+                        </p>
+                    </div>
+
+                    <button id="addNav" class="btn small ghost" type="button">
+                        <i class="fas fa-plus"></i>
+                        Add link
+                    </button>
+
+                </div>
+
+                <div class="social-rows" id="navRows"></div>
+
+            </form>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Hero</h2>
+                    <p class="panel-hint">
+                        Intro, buttons, and the four stacked photos.
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="heroForm" class="editor-form">
+
+                <div class="form-row">
+
+                    <label>
+                        Eyebrow
+                        <input type="text" data-path="hero.eyebrow">
+                    </label>
+
+                    <label>
+                        Greeting
+                        <input type="text"
+                               data-path="hero.greeting"
+                               placeholder="Blank = random each visit">
+                    </label>
+
+                </div>
+
+                <label>
+                    Name
+                    <input type="text" data-path="hero.name">
+                </label>
+
+                <label>
+                    Headline
+                    <input type="text" data-path="hero.headline">
+                </label>
+
+                <label>
+                    Description
+                    <textarea rows="3" data-path="hero.description"></textarea>
+                </label>
+
+                <div class="panel-head sub">
+
+                    <div>
+                        <h3>Hero buttons</h3>
+                    </div>
+
+                    <button id="addHeroButton"
+                            class="btn small ghost"
+                            type="button">
+                        <i class="fas fa-plus"></i>
+                        Add button
+                    </button>
+
+                </div>
+
+                <div class="social-rows" id="heroButtonRows"></div>
+
+                <div class="panel-head sub">
+
+                    <div>
+                        <h3>Hero photos</h3>
+                        <p class="panel-hint">
+                            Uploads are resized to 800px and embedded in content.js.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="image-field">
+
+                    <label>
+                        Light photo
+                        <input type="text" data-path="hero.photoLight">
+                    </label>
+
+                    <label class="file-label">
+                        Upload
+                        <input id="heroPhotoLightFile"
+                               type="file"
+                               accept="image/*">
+                    </label>
+
+                    <div class="image-preview" id="heroPhotoLightPreview"></div>
+
+                    <button id="heroPhotoLightClear"
+                            class="btn small ghost"
+                            type="button">
+                        Clear
+                    </button>
+
+                </div>
+
+                <div class="image-field">
+
+                    <label>
+                        Light hover photo
+                        <input type="text" data-path="hero.photoLightHover">
+                    </label>
+
+                    <label class="file-label">
+                        Upload
+                        <input id="heroPhotoLightHoverFile"
+                               type="file"
+                               accept="image/*">
+                    </label>
+
+                    <div class="image-preview" id="heroPhotoLightHoverPreview"></div>
+
+                    <button id="heroPhotoLightHoverClear"
+                            class="btn small ghost"
+                            type="button">
+                        Clear
+                    </button>
+
+                </div>
+
+                <div class="image-field">
+
+                    <label>
+                        Dark photo
+                        <input type="text" data-path="hero.photoDark">
+                    </label>
+
+                    <label class="file-label">
+                        Upload
+                        <input id="heroPhotoDarkFile"
+                               type="file"
+                               accept="image/*">
+                    </label>
+
+                    <div class="image-preview" id="heroPhotoDarkPreview"></div>
+
+                    <button id="heroPhotoDarkClear"
+                            class="btn small ghost"
+                            type="button">
+                        Clear
+                    </button>
+
+                </div>
+
+                <div class="image-field">
+
+                    <label>
+                        Dark hover photo
+                        <input type="text" data-path="hero.photoDarkHover">
+                    </label>
+
+                    <label class="file-label">
+                        Upload
+                        <input id="heroPhotoDarkHoverFile"
+                               type="file"
+                               accept="image/*">
+                    </label>
+
+                    <div class="image-preview" id="heroPhotoDarkHoverPreview"></div>
+
+                    <button id="heroPhotoDarkHoverClear"
+                            class="btn small ghost"
+                            type="button">
+                        Clear
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="about">
+
+    <div class="panel narrow">
+
+        <div class="panel-head">
+
+            <div>
+                <h2>About & Bio</h2>
+                <p class="panel-hint">
+                    About section heading, bio paragraphs, birthday, and detail labels.
+                    Location, status, emails, and socials live in the Contacts tab.
+                </p>
+            </div>
+
+        </div>
+
+        <form id="aboutForm" class="editor-form">
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="about.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="about.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="about.subtitle">
+                </label>
+
+            </div>
+
+            <label>
+                Bio paragraphs
+                <textarea id="aboutParagraphs"
+                          rows="8"
+                          data-path="about.paragraphs"
+                          data-format="blocks"
+                          placeholder="Separate paragraphs with a blank line"></textarea>
+            </label>
+
+            <label>
+                Birthday
+                <input type="text" data-path="about.birthday">
+            </label>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Detail labels</h3>
+                    <p class="panel-hint">
+                        Small labels above each item in the about details list.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Location
+                    <input type="text" data-path="about.detailLabels.location">
+                </label>
+
+                <label>
+                    Email
+                    <input type="text" data-path="about.detailLabels.email">
+                </label>
+
+                <label>
+                    Birthday
+                    <input type="text" data-path="about.detailLabels.birthday">
+                </label>
+
+            </div>
+
+            <div class="form-row">
+
+                <label>
+                    Status
+                    <input type="text" data-path="about.detailLabels.status">
+                </label>
+
+                <label>
+                    Repositories
+                    <input type="text" data-path="about.detailLabels.repos">
+                </label>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="headings">
+
+    <div class="panel narrow">
+
+        <div class="panel-head">
+
+            <div>
+                <h2>Section headings</h2>
+                <p class="panel-hint">
+                    Labels, titles, and subtitles for every section of the site.
+                </p>
+            </div>
+
+        </div>
+
+        <form id="headingsForm" class="editor-form">
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>GitHub Activity</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.contributions.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.contributions.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.contributions.subtitle">
+                </label>
+
+            </div>
+
+            <div class="form-row">
+
+                <label>
+                    Profile link
+                    <input type="url" data-path="sections.contributions.profileUrl">
+                </label>
+
+                <label>
+                    Profile label
+                    <input type="text" data-path="sections.contributions.profileLabel">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Featured Projects</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.projects.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.projects.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.projects.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Academic Works</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.academic.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.academic.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.academic.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Certificates</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.certificates.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.certificates.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.certificates.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Skills & Tools</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.skills.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.skills.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.skills.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Education</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.education.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.education.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.education.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Learning</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.learning.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.learning.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.learning.subtitle">
+                </label>
+
+            </div>
+
+            <div class="panel-head sub">
+
+                <div>
+                    <h3>Contact</h3>
+                </div>
+
+            </div>
+
+            <div class="form-row three">
+
+                <label>
+                    Label
+                    <input type="text" data-path="sections.contact.label">
+                </label>
+
+                <label>
+                    Title
+                    <input type="text" data-path="sections.contact.title">
+                </label>
+
+                <label>
+                    Subtitle
+                    <input type="text" data-path="sections.contact.subtitle">
+                </label>
+
+            </div>
+
+            <label>
+                Send button text
+                <input type="text" data-path="sections.contact.submitLabel">
+            </label>
+
+        </form>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="projects">
 
     <div class="panel-grid">
 
@@ -650,6 +1320,379 @@
 
 </section>
 
+<section class="tab-panel" data-panel="skills">
+
+    <div class="panel-grid">
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Skill categories</h2>
+                    <p class="panel-hint">
+                        Groups of tags shown in the Skills & Tools section.
+                    </p>
+                </div>
+
+                <button id="newSkill" class="btn small primary" type="button">
+                    <i class="fas fa-plus"></i>
+                    New
+                </button>
+
+            </div>
+
+            <div class="item-list" id="skillList"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2 id="skillFormTitle">New category</h2>
+                </div>
+
+            </div>
+
+            <form id="skillForm" class="editor-form">
+
+                <input type="hidden" data-cfield="id">
+
+                <div class="form-row">
+
+                    <label>
+                        Title
+                        <input type="text" data-cfield="title" required>
+                    </label>
+
+                    <label>
+                        Icon class
+                        <input type="text"
+                               list="iconOptions"
+                               data-cfield="icon"
+                               placeholder="fas fa-code">
+                    </label>
+
+                </div>
+
+                <label>
+                    Tags
+                    <textarea rows="4"
+                              data-cfield="tags"
+                              data-format="tags"
+                              placeholder="Comma or newline separated"></textarea>
+                </label>
+
+                <div class="form-actions">
+
+                    <button class="btn primary" type="submit">
+                        Save category
+                    </button>
+
+                    <button id="cancelSkill" class="btn ghost" type="button">
+                        Clear form
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="education">
+
+    <div class="panel-grid">
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Education timeline</h2>
+                    <p class="panel-hint">
+                        Schools and degrees, newest first.
+                    </p>
+                </div>
+
+                <button id="newEducation" class="btn small primary" type="button">
+                    <i class="fas fa-plus"></i>
+                    New
+                </button>
+
+            </div>
+
+            <div class="item-list" id="educationList"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2 id="educationFormTitle">New entry</h2>
+                </div>
+
+            </div>
+
+            <form id="educationForm" class="editor-form">
+
+                <input type="hidden" data-cfield="id">
+
+                <div class="form-row">
+
+                    <label>
+                        Date
+                        <input type="text"
+                               data-cfield="date"
+                               placeholder="Current / Graduated">
+                    </label>
+
+                    <label>
+                        School
+                        <input type="text"
+                               data-cfield="school"
+                               required>
+                    </label>
+
+                </div>
+
+                <label>
+                    Degree or program
+                    <input type="text" data-cfield="title">
+                </label>
+
+                <label>
+                    Description
+                    <textarea rows="4" data-cfield="description"></textarea>
+                </label>
+
+                <div class="form-actions">
+
+                    <button class="btn primary" type="submit">
+                        Save entry
+                    </button>
+
+                    <button id="cancelEducation"
+                            class="btn ghost"
+                            type="button">
+                        Clear form
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="learning">
+
+    <div class="panel-grid">
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Learning cards</h2>
+                    <p class="panel-hint">
+                        Topics currently being studied or practiced.
+                    </p>
+                </div>
+
+                <button id="newLearning" class="btn small primary" type="button">
+                    <i class="fas fa-plus"></i>
+                    New
+                </button>
+
+            </div>
+
+            <div class="item-list" id="learningList"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2 id="learningFormTitle">New card</h2>
+                </div>
+
+            </div>
+
+            <form id="learningForm" class="editor-form">
+
+                <input type="hidden" data-cfield="id">
+
+                <div class="form-row">
+
+                    <label>
+                        Title
+                        <input type="text" data-cfield="title" required>
+                    </label>
+
+                    <label>
+                        Status
+                        <input type="text"
+                               data-cfield="status"
+                               placeholder="Learning / Exploring">
+                    </label>
+
+                </div>
+
+                <label>
+                    Icon class
+                    <input type="text"
+                           list="iconOptions"
+                           data-cfield="icon"
+                           placeholder="fas fa-robot">
+                </label>
+
+                <label>
+                    Description
+                    <textarea rows="4" data-cfield="description"></textarea>
+                </label>
+
+                <div class="form-actions">
+
+                    <button class="btn primary" type="submit">
+                        Save card
+                    </button>
+
+                    <button id="cancelLearning"
+                            class="btn ghost"
+                            type="button">
+                        Clear form
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tab-panel" data-panel="certificates">
+
+    <div class="panel-grid">
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Certificates</h2>
+                    <p class="panel-hint">
+                        Replaces the certificates list in certs/certificates.js.
+                    </p>
+                </div>
+
+                <button id="newCertificate"
+                        class="btn small primary"
+                        type="button">
+                    <i class="fas fa-plus"></i>
+                    New
+                </button>
+
+            </div>
+
+            <div class="item-list" id="certificateList"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2 id="certificateFormTitle">New certificate</h2>
+                    <p class="panel-hint">
+                        Uploads are resized to 800px and embedded in content.js.
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="certificateForm" class="editor-form">
+
+                <input type="hidden" data-cfield="id">
+
+                <label>
+                    Title
+                    <input type="text" data-cfield="title">
+                </label>
+
+                <label>
+                    Link
+                    <input type="url"
+                           data-cfield="url"
+                           placeholder="https://...">
+                </label>
+
+                <div class="image-field">
+
+                    <label>
+                        Image URL
+                        <input id="certificateImageUrl"
+                               type="text"
+                               data-cfield="image"
+                               placeholder="https://... or certs/...png">
+                    </label>
+
+                    <label class="file-label">
+                        Upload image
+                        <input id="certificateImageFile"
+                               type="file"
+                               accept="image/*">
+                    </label>
+
+                    <div class="image-preview wide"
+                         id="certificateImagePreview"></div>
+
+                    <button id="certificateImageClear"
+                            class="btn small ghost"
+                            type="button">
+                        Remove image
+                    </button>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button class="btn primary" type="submit">
+                        Save certificate
+                    </button>
+
+                    <button id="cancelCertificate"
+                            class="btn ghost"
+                            type="button">
+                        Clear form
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
 </main>
 
 <div class="modal" id="publishModal" hidden>
@@ -777,6 +1820,19 @@
     <option value="fab fa-instagram"></option>
     <option value="fab fa-gitlab"></option>
     <option value="fab fa-linux"></option>
+</datalist>
+
+<datalist id="sectionIdOptions">
+    <option value="home"></option>
+    <option value="about"></option>
+    <option value="contributions"></option>
+    <option value="projects"></option>
+    <option value="academic"></option>
+    <option value="certificates"></option>
+    <option value="skills"></option>
+    <option value="education"></option>
+    <option value="learning"></option>
+    <option value="contact"></option>
 </datalist>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

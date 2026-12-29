@@ -32,6 +32,7 @@ function safeHref(value) {
 
     if (/^(https?:|mailto:|tel:)/i.test(url)) return url;
     if (/^(\.{0,2}\/|#)/.test(url)) return url;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^\/\//.test(url)) return url;
 
     return "";
 }
@@ -625,9 +626,9 @@ function renderCertificatesContent(content) {
 
     if (!track) return;
 
-    const entries = Array.isArray(window.CERTIFICATES)
-        ? window.CERTIFICATES
-        : (Array.isArray(content.certificates) ? content.certificates : []);
+    const entries = Array.isArray(content.certificates)
+        ? content.certificates
+        : (Array.isArray(window.CERTIFICATES) ? window.CERTIFICATES : []);
 
     const certificates = entries.filter(entry => {
         if (typeof entry === "string") return Boolean(entry.trim());
@@ -846,7 +847,7 @@ function renderContributionCalendar(contributions) {
     grid.style.gridTemplateColumns = `repeat(${totalWeeks}, var(--contribution-cell))`;
 
     const cursor = new Date(gridStart);
-    let lastMonth = "";
+    let lastLabeledMonth = "";
 
     for (let week = 0; week < totalWeeks; week++) {
         let monthLabel = "";
@@ -869,19 +870,21 @@ function renderContributionCalendar(contributions) {
 
                 cell.dataset.level = String(level);
                 cell.title = description;
+                cell.setAttribute("aria-label", description);
             } else {
                 cell.classList.add("is-empty");
+                cell.setAttribute("aria-hidden", "true");
             }
 
             grid.appendChild(cell);
 
             const monthKey = `${cursor.getFullYear()}-${cursor.getMonth()}`;
 
-            if (monthKey !== lastMonth && !monthLabel) {
+            if (monthKey !== lastLabeledMonth && cursor.getDate() <= 7 && cursor <= end) {
                 monthLabel = cursor.toLocaleDateString("en-US", { month: "short" });
+                lastLabeledMonth = monthKey;
             }
 
-            lastMonth = monthKey;
             cursor.setDate(cursor.getDate() + 1);
         }
 
@@ -1079,11 +1082,324 @@ function loadSiteContent() {
     return window.SITE_CONTENT;
 }
 
+function setContentText(id, value) {
+    const node = typeof id === "string" ? document.getElementById(id) : id;
+
+    if (!node || value == null) return;
+
+    node.textContent = contentText(value);
+}
+
+function setContentImage(id, value) {
+    const src = safeImageSrc(value);
+    const node = typeof id === "string" ? document.getElementById(id) : id;
+
+    if (!node || !src) return;
+
+    node.src = src;
+}
+
+function renderProfileContent(content) {
+    const profile = content.profile && typeof content.profile === "object"
+        ? content.profile
+        : {};
+    const hero = content.hero && typeof content.hero === "object"
+        ? content.hero
+        : {};
+
+    if (contentText(profile.pageTitle)) {
+        document.title = contentText(profile.pageTitle);
+    }
+
+    const description = document.getElementById("metaDescription");
+
+    if (description && contentText(profile.metaDescription)) {
+        description.setAttribute("content", contentText(profile.metaDescription));
+    }
+
+    setContentText("brandLetter", profile.brandLetter);
+    setContentText("brandName", profile.brandName);
+    setContentText("brandAcronym", profile.brandAcronym);
+    setContentText("footerBrand", profile.footerBrand);
+    setContentText("footerTagline", profile.footerTagline);
+    setContentText("copyrightName", profile.copyrightName);
+    setContentText("copyrightNote", profile.copyrightNote);
+
+    if (Array.isArray(content.navigation)) {
+        content.navigation.forEach(item => {
+            if (!item || typeof item !== "object") return;
+
+            const key = contentText(item.id)
+                .toLowerCase()
+                .replace(/[^a-z0-9-]/g, "");
+            const link = key
+                ? document.querySelector('#navMenu [data-nav="' + key + '"]')
+                : null;
+
+            setContentText(link, item.label);
+        });
+    }
+
+    setContentText("heroEyebrow", hero.eyebrow);
+    setContentText("greetingWord", hero.greeting);
+    setContentText("heroName", hero.name);
+    setContentText("heroHeadline", hero.headline);
+    setContentText("heroDescription", hero.description);
+
+    setContentImage("heroPhotoLight", hero.photoLight);
+    setContentImage("heroPhotoLightHover", hero.photoLightHover);
+    setContentImage("heroPhotoDark", hero.photoDark);
+    setContentImage("heroPhotoDarkHover", hero.photoDarkHover);
+
+    const buttons = document.getElementById("heroButtons");
+
+    if (buttons && Array.isArray(hero.buttons)) {
+        buttons.innerHTML = "";
+
+        hero.buttons.forEach(item => {
+            const href = safeHref(item && item.href);
+            const label = contentText(item && item.label);
+            const anchor = document.createElement("a");
+
+            anchor.href = href || "#";
+            anchor.className = (item && item.style === "primary")
+                ? "primary-button"
+                : "secondary-button";
+
+            if (/^https?:\/\//i.test(href)) {
+                anchor.target = "_blank";
+                anchor.rel = "noopener";
+            }
+
+            anchor.appendChild(document.createTextNode(label));
+
+            const icon = contentText(item && item.icon);
+
+            if (icon) {
+                const iconNode = document.createElement("i");
+
+                iconNode.className = icon;
+                anchor.appendChild(iconNode);
+            }
+
+            buttons.appendChild(anchor);
+        });
+    }
+}
+
+function renderAboutContent(content) {
+    const about = content.about && typeof content.about === "object"
+        ? content.about
+        : {};
+
+    if (Array.isArray(about.paragraphs)) {
+        const wrap = document.getElementById("aboutText");
+
+        if (wrap) {
+            wrap.innerHTML = "";
+
+            about.paragraphs.forEach(paragraph => {
+                const value = contentText(paragraph);
+                if (!value) return;
+
+                const node = document.createElement("p");
+
+                node.textContent = value;
+                wrap.appendChild(node);
+            });
+        }
+    }
+
+    setContentText("aboutBirthday", about.birthday);
+
+    if (about.detailLabels && typeof about.detailLabels === "object") {
+        document.querySelectorAll("[data-detail-label]").forEach(label => {
+            setContentText(label, about.detailLabels[label.dataset.detailLabel]);
+        });
+    }
+}
+
+function renderHeadings(content) {
+    const sections = Object.assign(
+        {},
+        content.sections && typeof content.sections === "object"
+            ? content.sections
+            : {},
+        content.about && typeof content.about === "object"
+            ? { about: content.about }
+            : {}
+    );
+
+    document.querySelectorAll("[data-section]").forEach(container => {
+        const section = sections[container.dataset.section];
+
+        if (!section || typeof section !== "object") return;
+
+        container.querySelectorAll("[data-heading]").forEach(node => {
+            setContentText(node, section[node.dataset.heading]);
+        });
+    });
+
+    const contact = sections.contact;
+
+    if (contact) {
+        setContentText("sendLabel", contact.submitLabel);
+    }
+
+    const contributions = sections.contributions;
+
+    if (contributions) {
+        const link = document.getElementById("contributionProfileLink");
+        const href = safeHref(contributions.profileUrl);
+
+        if (link && href) link.href = href;
+        setContentText("contributionProfileLabel", contributions.profileLabel);
+    }
+}
+
+function renderSkillsContent(content) {
+    const grid = document.getElementById("skillsGrid");
+
+    if (!grid || !Array.isArray(content.skills)) return;
+
+    grid.innerHTML = "";
+
+    content.skills.forEach(category => {
+        if (!category || typeof category !== "object") return;
+
+        const card = document.createElement("div");
+        const heading = document.createElement("div");
+        const icon = document.createElement("i");
+        const title = document.createElement("h3");
+        const tags = document.createElement("div");
+
+        card.className = "skill-category";
+        heading.className = "skill-category-heading";
+        tags.className = "skill-tags";
+
+        icon.className = contentText(category.icon);
+        title.textContent = contentText(category.title);
+
+        heading.appendChild(icon);
+        heading.appendChild(title);
+        card.appendChild(heading);
+
+        if (Array.isArray(category.tags)) {
+            category.tags.forEach(tag => {
+                const value = contentText(tag);
+                if (!value) return;
+
+                const span = document.createElement("span");
+
+                span.textContent = value;
+                tags.appendChild(span);
+            });
+        }
+
+        card.appendChild(tags);
+        grid.appendChild(card);
+    });
+}
+
+function renderEducationContent(content) {
+    const timeline = document.getElementById("educationTimeline");
+
+    if (!timeline || !Array.isArray(content.education)) return;
+
+    timeline.innerHTML = "";
+
+    content.education.forEach(entry => {
+        if (!entry || typeof entry !== "object") return;
+
+        const item = document.createElement("div");
+        const dot = document.createElement("div");
+        const body = document.createElement("div");
+        const date = document.createElement("span");
+        const school = document.createElement("h3");
+        const title = document.createElement("p");
+        const description = contentText(entry.description);
+
+        item.className = "timeline-item";
+        dot.className = "timeline-dot";
+        body.className = "timeline-content";
+        date.className = "timeline-date";
+        title.className = "timeline-title";
+
+        date.textContent = contentText(entry.date);
+        school.textContent = contentText(entry.school);
+        title.textContent = contentText(entry.title);
+
+        body.appendChild(date);
+        body.appendChild(school);
+
+        if (contentText(entry.title)) {
+            body.appendChild(title);
+        }
+
+        if (description) {
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = description;
+            body.appendChild(paragraph);
+        }
+
+        item.appendChild(dot);
+        item.appendChild(body);
+        timeline.appendChild(item);
+    });
+}
+
+function renderLearningContent(content) {
+    const grid = document.getElementById("learningGrid");
+
+    if (!grid || !Array.isArray(content.learning)) return;
+
+    grid.innerHTML = "";
+
+    content.learning.forEach(card => {
+        if (!card || typeof card !== "object") return;
+
+        const article = document.createElement("div");
+        const iconWrap = document.createElement("div");
+        const icon = document.createElement("i");
+        const body = document.createElement("div");
+        const title = document.createElement("h3");
+        const description = document.createElement("p");
+        const status = document.createElement("span");
+
+        article.className = "learning-card";
+        iconWrap.className = "learning-icon";
+        icon.className = contentText(card.icon);
+
+        title.textContent = contentText(card.title);
+        description.textContent = contentText(card.description);
+        status.textContent = contentText(card.status);
+
+        iconWrap.appendChild(icon);
+        body.appendChild(title);
+        body.appendChild(description);
+
+        if (contentText(card.status)) {
+            body.appendChild(status);
+        }
+
+        article.appendChild(iconWrap);
+        article.appendChild(body);
+        grid.appendChild(article);
+    });
+}
+
 function renderSiteContent() {
     const content = loadSiteContent();
 
     if (!content || typeof content !== "object") return;
 
+    renderProfileContent(content);
+    renderAboutContent(content);
+    renderHeadings(content);
+    renderSkillsContent(content);
+    renderEducationContent(content);
+    renderLearningContent(content);
     renderProjectsContent(content);
     renderCertificatesContent(content);
     renderContactDetails(content);
@@ -1846,6 +2162,14 @@ const GREETINGS = [
 function setRandomGreeting() {
     const el = document.getElementById("greetingWord");
     if (!el) return;
+
+    const content = loadSiteContent();
+    const custom = content && content.hero
+        ? contentText(content.hero.greeting)
+        : "";
+
+    if (custom) return;
+
     const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
     el.textContent = greeting;
 }

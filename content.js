@@ -6,6 +6,160 @@
  */
 window.SITE_CONTENT = {
     "version": 1,
+    "profile": {
+        "brandLetter": "C",
+        "brandName": "LYDE",
+        "brandAcronym": "Creative Learner • Young Developer • Explorer",
+        "pageTitle": "Clyde Beloira Limbaga | IT Student & Developer",
+        "metaDescription": "Clyde Beloira Limbaga — IT student, aspiring software developer.",
+        "footerBrand": "Clyde.",
+        "footerTagline": "IT Student & Aspiring Developer",
+        "copyrightName": "Clyde Limbaga",
+        "copyrightNote": "All rights reserved."
+    },
+    "navigation": [
+        { "id": "about", "label": "About" },
+        { "id": "contributions", "label": "Activity" },
+        { "id": "projects", "label": "Projects" },
+        { "id": "certificates", "label": "Certificates" },
+        { "id": "skills", "label": "Skills" },
+        { "id": "education", "label": "Education" },
+        { "id": "learning", "label": "Learning" },
+        { "id": "contact", "label": "Contact" }
+    ],
+    "hero": {
+        "eyebrow": "Available for opportunities",
+        "greeting": "",
+        "name": "Clyde B. Limbaga.",
+        "headline": "IT Student & Aspiring Software Developer",
+        "description": "I'm a 3rd-year Information Technology student interested in software development, artificial intelligence, networking, and building practical technology solutions.",
+        "buttons": [
+            { "label": "View My Work", "href": "#projects", "icon": "fas fa-arrow-right", "style": "primary" },
+            { "label": "Contact Me", "href": "#contact", "icon": "", "style": "secondary" },
+            { "label": "View Resume", "href": "resume.html", "icon": "fas fa-file-lines", "style": "secondary" }
+        ],
+        "photoLight": "./Profile.jpg",
+        "photoLightHover": "./Hover.jpg",
+        "photoDark": "./ProfileButDark.jpg",
+        "photoDarkHover": "./HoverButDark.jpg"
+    },
+    "about": {
+        "label": "ABOUT ME",
+        "title": "Getting to know me",
+        "subtitle": "A little about who I am, what I do, and what I'm interested in.",
+        "paragraphs": [
+            "I'm Clyde Beloira Limbaga (Clydes), a Bachelor of Science in Information Technology student at Cebu Technological University - Ginatilan Ext. Campus",
+            "I'm passionate about technology and enjoy turning ideas into working applications. My interests include software development, artificial intelligence, machine learning, networking, Linux, and database systems.",
+            "I'm continuously learning new technologies and improving my development skills by working on personal and academic projects."
+        ],
+        "birthday": "February 18, 2006",
+        "detailLabels": {
+            "location": "Location",
+            "email": "Email",
+            "birthday": "Birthday",
+            "status": "Status",
+            "repos": "GitHub Repositories"
+        }
+    },
+    "sections": {
+        "contributions": {
+            "label": "GITHUB ACTIVITY",
+            "title": "Contribution Calendar",
+            "subtitle": "My commits and contributions on GitHub over the past year.",
+            "profileUrl": "https://github.com/ClydeLimbaga420",
+            "profileLabel": "@ClydeLimbaga420"
+        },
+        "projects": {
+            "label": "MY WORK",
+            "title": "Featured Projects",
+            "subtitle": "Some of the systems and applications I've worked on."
+        },
+        "academic": {
+            "label": "ACADEMIC WORKS",
+            "title": "Projects with my team",
+            "subtitle": "Academic projects I've worked on with my classmates, combining programming, teamwork, and practical problem-solving."
+        },
+        "certificates": {
+            "label": "CREDENTIALS",
+            "title": "Certificates",
+            "subtitle": "Certifications and certificates of completion I've earned along the way."
+        },
+        "skills": {
+            "label": "TECHNOLOGIES",
+            "title": "Skills & Tools",
+            "subtitle": "Technologies I've worked with or am currently exploring."
+        },
+        "education": {
+            "label": "EDUCATION",
+            "title": "Academic Journey",
+            "subtitle": "My educational background."
+        },
+        "learning": {
+            "label": "LEARNING",
+            "title": "Currently Exploring",
+            "subtitle": "Technologies and concepts I'm currently studying and practicing."
+        },
+        "contact": {
+            "label": "GET IN TOUCH",
+            "title": "Let's build something together.",
+            "subtitle": "Have a project idea, question, or just want to connect? Send me a message.",
+            "submitLabel": "Send Message"
+        }
+    },
+    "skills": [
+        { "id": "programming", "icon": "fas fa-code", "title": "Programming", "tags": ["Java", "C", "PHP", "JavaScript", "Python", "C#"] },
+        { "id": "web-development", "icon": "fas fa-globe", "title": "Web Development", "tags": ["HTML", "CSS", "JavaScript"] },
+        { "id": "frameworks", "icon": "fas fa-globe", "title": "Frameworks", "tags": ["Springboot", ".NET", ".NET Maui", "Streamlit"] },
+        { "id": "database", "icon": "fas fa-database", "title": "Database", "tags": ["MySQL", "SQLite", "Database Design"] },
+        { "id": "tools-systems", "icon": "fab fa-linux", "title": "Tools & Systems", "tags": ["Git", "GitHub", "Linux", "Ubuntu"] }
+    ],
+    "education": [
+        {
+            "id": "ctu-ginatilan",
+            "date": "Current",
+            "school": "Cebu Technological University - Ginatilan Extension Campus",
+            "title": "Bachelor of Science in Information Technology",
+            "description": "Currently pursuing a B.S.I.T. degree while developing practical skills in programming, systems development, databases, networking, and emerging technologies."
+        },
+        {
+            "id": "montaneza-shs",
+            "date": "Graduated",
+            "school": "Montañeza National High School",
+            "title": "Senior High School - S.T.E.M. Strand",
+            "description": "Completed senior high school education under the Science, Technology, Engineering, and Mathematics strand."
+        },
+        {
+            "id": "montaneza-jhs",
+            "date": "Graduated",
+            "school": "Montañeza National High School",
+            "title": "Junior High School",
+            "description": ""
+        },
+        {
+            "id": "malabuyoc-central",
+            "date": "Graduated",
+            "school": "Malabuyoc Central School",
+            "title": "Elementary Education",
+            "description": ""
+        },
+        {
+            "id": "saint-peter-alegria",
+            "date": "Graduated",
+            "school": "Saint Peter Alegria",
+            "title": "Kindergarten Education",
+            "description": ""
+        }
+    ],
+    "learning": [
+        { "id": "artificial-intelligence", "icon": "fas fa-robot", "title": "Artificial Intelligence", "description": "Exploring AI concepts and building practical AI-powered applications.", "status": "Learning" },
+        { "id": "machine-learning", "icon": "fas fa-brain", "title": "Machine Learning", "description": "Studying machine learning fundamentals, data processing, and model concepts.", "status": "Exploring" },
+        { "id": "linux-ubuntu", "icon": "fab fa-linux", "title": "Linux & Ubuntu", "description": "Practicing Linux commands, system configuration, and development workflows.", "status": "Practicing" },
+        { "id": "networking", "icon": "fas fa-network-wired", "title": "Networking", "description": "Improving my knowledge of IP addressing, VLANs, security, and network design.", "status": "Improving" }
+    ],
+    "certificates": [
+        { "id": "networking-devices", "title": "Networking Devices and Initial Configuration", "image": "certs/Networking_Devices_and_Initial_Configuration.png", "url": "" },
+        { "id": "python-essentials", "title": "Python Essentials 1", "image": "certs/Python_Essentials_1.png", "url": "" }
+    ],
     "projects": [
         {
             "id": "sugo-system",

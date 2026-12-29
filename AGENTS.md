@@ -13,7 +13,7 @@ There is no package manager, build, test, lint, or formatter. `package.json`, CI
 ## Layout
 
 - `index.html` — the page shell, deeply nested with one element per line (~1350 lines). Match that formatting when editing. Project cards, contributors, socials, contact details, and logos render from `content.js`; the hardcoded cards remain only as a no-JS fallback and are replaced on load.
-- `content.js` — source of truth for `projects`, `people`, `contacts`, and `logos`. Add/edit content here (or through the admin) rather than in `index.html`.
+- `content.js` — source of truth for all portfolio content: `profile`, `navigation`, `hero`, `about`, `sections`, `skills`, `education`, `learning`, `certificates`, `projects`, `people`, `contacts`, and `logos`. Add/edit content here (or through the admin) rather than in `index.html`.
 - `admin.html`, `admin.css`, `admin.js` — browser content editor. Edits save to `localStorage` immediately; use **Export content.js**, replace the repo file, and commit. The site's footer gear links here.
 - `Profile.css`, `Profile.js` — site styling and behavior, including the `renderSiteContent()` renderer in `Profile.js`.
 - `emailjs_template.html` — a mockup of the EmailJS message body. Reference only, never served.
@@ -21,7 +21,7 @@ There is no package manager, build, test, lint, or formatter. `package.json`, CI
 
 ## Gotchas
 
-**`content.js` is the source of truth.** `index.html` still contains the original hardcoded cards as a no-JS fallback, but `renderSiteContent()` (Profile.js) clears `#projectsGrid`, `#academicGrid`, `#heroSocials`, `#footerSocials`, `#emailList`, and `#logoWall`, then rebuilds them from `window.SITE_CONTENT` on load. Edit the data or the admin, not the fallback. Keep those container IDs stable.
+**`content.js` is the source of truth.** `index.html` still contains the original hardcoded text and cards as a no-JS fallback, but `renderSiteContent()` (Profile.js) overwrites text via `[data-section]`, `[data-heading]`, `[data-detail-label]`, `[data-nav]`, and named IDs, and clears/rebuilds `#aboutText`, `#heroButtons`, `#skillsGrid`, `#educationTimeline`, `#learningGrid`, `#projectsGrid`, `#academicGrid`, `#certificatesGrid`, `#heroSocials`, `#footerSocials`, `#emailList`, and `#logoWall` from `window.SITE_CONTENT` on load. Edit the data or the admin, not the fallback. Keep those container IDs and data attributes stable.
 
 **Project grids paginate at six cards.** `CARDS_PER_PAGE` (`Profile.js:267`) controls Featured and Academic; `setupGridPagination()` hides the overflow with `.is-hidden` and injects a `.grid-nav` sibling with previous/next arrows only when a section has more than one page. The arrows are rebuilt on render, so don't hardcode them in `index.html`.
 

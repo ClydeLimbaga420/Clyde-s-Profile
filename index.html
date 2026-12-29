@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Clyde Beloira Limbaga | IT Student & Developer</title>
+    <title id="pageTitle">Clyde Beloira Limbaga | IT Student & Developer</title>
 
     <meta name="description"
+          id="metaDescription"
           content="Clyde Beloira Limbaga — IT student, aspiring software developer.">
 
     <link rel="icon" href="Logo.png">
@@ -31,19 +32,19 @@
 <header class="navbar">
 
     <a href="#home" class="logo">
-        <span>C</span>LYDE
-        <span class="logo-acronym">Creative Learner • Young Developer • Explorer</span>
+        <span id="brandLetter">C</span><span id="brandName">LYDE</span>
+        <span class="logo-acronym" id="brandAcronym">Creative Learner • Young Developer • Explorer</span>
     </a>
 
     <nav id="navMenu">
-        <a href="#about">About</a>
-        <a href="#contributions">Activity</a>
-        <a href="#projects">Projects</a>
-        <a href="#certificates">Certificates</a>
-        <a href="#skills">Skills</a>
-        <a href="#education">Education</a>
-        <a href="#learning">Learning</a>
-        <a href="#contact">Contact</a>
+        <a href="#about" data-nav="about">About</a>
+        <a href="#contributions" data-nav="contributions">Activity</a>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#certificates" data-nav="certificates">Certificates</a>
+        <a href="#skills" data-nav="skills">Skills</a>
+        <a href="#education" data-nav="education">Education</a>
+        <a href="#learning" data-nav="learning">Learning</a>
+        <a href="#contact" data-nav="contact">Contact</a>
     </nav>
 
     <div class="nav-actions">
@@ -73,24 +74,24 @@
 
         <p class="eyebrow">
             <span class="status-dot"></span>
-            Available for opportunities
+            <span id="heroEyebrow">Available for opportunities</span>
         </p>
 
         <h1>
-            <span id="greetingWord">Hi</span> <span class="hero-name">,I'm <span class="hero-name-accent">Clyde B. Limbaga.</span></span>
+            <span id="greetingWord">Hi</span> <span class="hero-name">,I'm <span class="hero-name-accent" id="heroName">Clyde B. Limbaga.</span></span>
         </h1>
 
-        <h2>
+        <h2 id="heroHeadline">
             IT Student & Aspiring Software Developer
         </h2>
 
-        <p class="hero-description">
+        <p class="hero-description" id="heroDescription">
             I'm a 3rd-year Information Technology student interested in
             software development, artificial intelligence, networking,
             and building practical technology solutions.
         </p>
 
-        <div class="hero-buttons">
+        <div class="hero-buttons" id="heroButtons">
 
             <a href="#projects" class="primary-button">
                 View My Work
@@ -160,18 +161,22 @@
         <div class="hero-photo">
 
             <img class="profile-photo light-photo"
+                 id="heroPhotoLight"
                  src="./Profile.jpg"
                  alt="Clyde Limbaga">
 
             <img class="profile-photo light-hover-photo"
+                 id="heroPhotoLightHover"
                  src="./Hover.jpg"
                  alt="Clyde Limbaga">
 
             <img class="profile-photo dark-photo"
+                 id="heroPhotoDark"
                  src="./ProfileButDark.jpg"
                  alt="Clyde Limbaga">
 
             <img class="profile-photo dark-hover-photo"
+                 id="heroPhotoDarkHover"
                  src="./HoverButDark.jpg"
                  alt="Clyde Limbaga">
 
@@ -188,13 +193,13 @@
 
 <section class="section" id="about">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="about">
 
-        <p class="section-label">ABOUT ME</p>
+        <p class="section-label" data-heading="label">ABOUT ME</p>
 
-        <h2>Getting to know me</h2>
+        <h2 data-heading="title">Getting to know me</h2>
 
-        <p>
+        <p data-heading="subtitle">
             A little about who I am, what I do, and what I'm interested in.
         </p>
 
@@ -202,7 +207,7 @@
 
     <div class="about-grid">
 
-        <div class="about-text">
+        <div class="about-text" id="aboutText">
 
             <p>
                 I'm Clyde Beloira Limbaga (Clydes), a Bachelor of Science in
@@ -231,7 +236,7 @@
                 <i class="fas fa-location-dot"></i>
 
                 <div>
-                    <small>Location</small>
+                    <small data-detail-label="location">Location</small>
                     <p id="locationText">Proper, Poblacion Dos, Malabuyoc, Cebu, Visayas, Philippines, South East Asia, Asia</p>
                 </div>
 
@@ -242,7 +247,7 @@
                 <i class="fas fa-envelope"></i>
 
                 <div>
-                    <small>Email</small>
+                    <small data-detail-label="email">Email</small>
                     <div id="emailList">
                         <p>clydes0218@gmail.com</p>
                         <p>limbagaclyde99@gmail.com</p>
@@ -256,8 +261,8 @@
                 <i class="fas fa-cake-candles"></i>
 
                 <div>
-                    <small>Birthday</small>
-                    <p>February 18, 2006</p>
+                    <small data-detail-label="birthday">Birthday</small>
+                    <p id="aboutBirthday">February 18, 2006</p>
                     <span id="birthday-countdown"></span>
                 </div>
 
@@ -268,7 +273,7 @@
                 <i class="fas fa-user-graduate"></i>
 
                 <div>
-                    <small>Status</small>
+                    <small data-detail-label="status">Status</small>
                     <p id="aboutStatus">3rd Year B.S.I.T. Student</p>
                 </div>
 
@@ -279,7 +284,7 @@
                 <i class="fab fa-github"></i>
 
                 <div>
-                    <small>GitHub Repositories</small>
+                    <small data-detail-label="repos">GitHub Repositories</small>
                     <p id="githubRepoCount">—</p>
                 </div>
 
@@ -293,13 +298,13 @@
 
 <section class="section" id="contributions">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="contributions">
 
-        <p class="section-label">GITHUB ACTIVITY</p>
+        <p class="section-label" data-heading="label">GITHUB ACTIVITY</p>
 
-        <h2>Contribution Calendar</h2>
+        <h2 data-heading="title">Contribution Calendar</h2>
 
-        <p>
+        <p data-heading="subtitle">
             My commits and contributions on GitHub over the past year.
         </p>
 
@@ -320,8 +325,9 @@
             <a href="https://github.com/ClydeLimbaga420"
                target="_blank"
                rel="noopener"
-               class="contribution-profile-link">
-                @ClydeLimbaga420
+               class="contribution-profile-link"
+               id="contributionProfileLink">
+                <span id="contributionProfileLabel">@ClydeLimbaga420</span>
                 <i class="fas fa-arrow-up-right-from-square"></i>
             </a>
 
@@ -353,7 +359,9 @@
                  role="img"
                  aria-label="GitHub contribution calendar"></div>
 
-        </div>        <div class="contribution-footer">
+        </div>
+
+        <div class="contribution-footer">
 
             <div class="contribution-meta">
 
@@ -385,13 +393,13 @@
 
 <section class="section" id="projects">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="projects">
 
-        <p class="section-label">MY WORK</p>
+        <p class="section-label" data-heading="label">MY WORK</p>
 
-        <h2>Featured Projects</h2>
+        <h2 data-heading="title">Featured Projects</h2>
 
-        <p>
+        <p data-heading="subtitle">
             Some of the systems and applications I've worked on.
         </p>
 
@@ -652,13 +660,13 @@
 
 <section class="section" id="academic">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="academic">
 
-        <p class="section-label">ACADEMIC WORKS</p>
+        <p class="section-label" data-heading="label">ACADEMIC WORKS</p>
 
-        <h2>Projects with my team</h2>
+        <h2 data-heading="title">Projects with my team</h2>
 
-        <p>
+        <p data-heading="subtitle">
             Academic projects I've worked on with my classmates,
             combining programming, teamwork, and practical problem-solving.
         </p>
@@ -1005,13 +1013,13 @@
 
 <section class="section" id="certificates">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="certificates">
 
-        <p class="section-label">CREDENTIALS</p>
+        <p class="section-label" data-heading="label">CREDENTIALS</p>
 
-        <h2>Certificates</h2>
+        <h2 data-heading="title">Certificates</h2>
 
-        <p>
+        <p data-heading="subtitle">
             Certifications and certificates of completion I've earned along the way.
         </p>
 
@@ -1035,19 +1043,19 @@
 
 <section class="section" id="skills">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="skills">
 
-        <p class="section-label">TECHNOLOGIES</p>
+        <p class="section-label" data-heading="label">TECHNOLOGIES</p>
 
-        <h2>Skills & Tools</h2>
+        <h2 data-heading="title">Skills & Tools</h2>
 
-        <p>
+        <p data-heading="subtitle">
             Technologies I've worked with or am currently exploring.
         </p>
 
     </div>
 
-    <div class="skills-grid">
+    <div class="skills-grid" id="skillsGrid">
 
         <div class="skill-category">
 
@@ -1143,19 +1151,19 @@
 
 <section class="section" id="education">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="education">
 
-        <p class="section-label">EDUCATION</p>
+        <p class="section-label" data-heading="label">EDUCATION</p>
 
-        <h2>Academic Journey</h2>
+        <h2 data-heading="title">Academic Journey</h2>
 
-        <p>
+        <p data-heading="subtitle">
             My educational background.
         </p>
 
     </div>
 
-    <div class="timeline">
+    <div class="timeline" id="educationTimeline">
 
         <div class="timeline-item">
 
@@ -1273,19 +1281,19 @@
 
 <section class="section" id="learning">
 
-    <div class="section-heading">
+    <div class="section-heading" data-section="learning">
 
-        <p class="section-label">LEARNING</p>
+        <p class="section-label" data-heading="label">LEARNING</p>
 
-        <h2>Currently Exploring</h2>
+        <h2 data-heading="title">Currently Exploring</h2>
 
-        <p>
+        <p data-heading="subtitle">
             Technologies and concepts I'm currently studying and practicing.
         </p>
 
     </div>
 
-    <div class="learning-grid">
+    <div class="learning-grid" id="learningGrid">
 
         <div class="learning-card">
 
@@ -1377,17 +1385,17 @@
 
 <section class="contact-section" id="contact">
 
-    <div class="contact-content">
+    <div class="contact-content" data-section="contact">
 
-        <p class="section-label">
+        <p class="section-label" data-heading="label">
             GET IN TOUCH
         </p>
 
-        <h2>
+        <h2 data-heading="title">
             Let's build something together.
         </h2>
 
-        <p>
+        <p data-heading="subtitle">
             Have a project idea, question, or just want to connect?
             Send me a message.
         </p>
@@ -1421,7 +1429,7 @@
 
             <button id="send" type="submit">
 
-                Send Message
+                <span id="sendLabel">Send Message</span>
 
                 <i class="fas fa-paper-plane"></i>
 
@@ -1441,11 +1449,11 @@
 
         <div>
 
-            <a href="#home" class="footer-logo">
+            <a href="#home" class="footer-logo" id="footerBrand">
                 Clyde.
             </a>
 
-            <p>
+            <p id="footerTagline">
                 IT Student & Aspiring Developer
             </p>
 
@@ -1496,7 +1504,7 @@
     <div class="footer-bottom">
 
         <p>
-            © <span id="year"></span> Clyde Limbaga. All rights reserved.
+            © <span id="year"></span> <span id="copyrightName">Clyde Limbaga</span>. <span id="copyrightNote">All rights reserved.</span>
         </p>
 
         <div class="footer-bottom-right">
