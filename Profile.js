@@ -1437,7 +1437,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const year = document.getElementById("year");
 
     if (year) {
-        year.textContent = new Date().getFullYear();
+        year.textContent = "2027";
     }
 
     const navLinks = document.querySelectorAll("#navMenu a");
