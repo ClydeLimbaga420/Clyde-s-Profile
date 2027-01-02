@@ -7,9 +7,9 @@
 window.SITE_CONTENT = {
     "version": 1,
     "profile": {
-        "brandLetter": "C",
-        "brandName": "LYDE",
-        "brandAcronym": "Creative Learner • Young Developer • Explorer",
+        "brandLetter": "",
+        "brandName": "",
+        "brandAcronym": "",
         "pageTitle": "Clyde Beloira Limbaga | IT Student & Developer",
         "metaDescription": "Clyde Beloira Limbaga — IT student, aspiring software developer.",
         "footerBrand": "Clyde.",
